@@ -1,16 +1,31 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Outfit } from "next/font/google";
+import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import OpticalEffects from "./components/OpticalEffects";
+import PageCanvas from "./components/PageCanvas";
 import { ThemeProvider } from "./providers/ThemeProvider";
 import { DesignProvider } from "./providers/DesignProvider";
 import { buildAbsoluteUrl, getSiteUrl } from "./lib/site";
 
-const outfit = Outfit({
+const fraunces = Fraunces({
   subsets: ["latin"],
-  variable: "--font-outfit",
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -83,21 +98,40 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en-NZ" suppressHydrationWarning>
+    <html
+      lang="en-NZ"
+      data-lens="1"
+      className={`${fraunces.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                const theme = localStorage.getItem('theme') || 'system';
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                const shouldBeDark = theme === 'dark' || (theme === 'system' && prefersDark);
-                if (shouldBeDark) {
+                var savedLens = localStorage.getItem('lens');
+                var legacyTheme = localStorage.getItem('theme');
+                var lens = '1';
+                if (savedLens === '1' || savedLens === '2') {
+                  lens = savedLens;
+                } else if (legacyTheme === 'dark') {
+                  lens = '2';
+                } else if (legacyTheme === 'light') {
+                  lens = '1';
+                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                  lens = '2';
+                }
+                document.documentElement.setAttribute('data-lens', lens);
+                if (lens === '2') {
                   document.documentElement.classList.add('dark');
+                  document.documentElement.style.colorScheme = 'dark';
                 } else {
                   document.documentElement.classList.remove('dark');
+                  document.documentElement.style.colorScheme = 'light';
                 }
-              } catch (e) {}
+              } catch (e) {
+                document.documentElement.setAttribute('data-lens', '1');
+              }
             `,
           }}
         />
@@ -126,14 +160,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${outfit.variable} font-sans antialiased flex flex-col min-h-screen bg-[#f7f8f2] text-gray-900 dark:bg-[#071916] dark:text-gray-100 transition-colors`}>
+      <body className="antialiased flex flex-col min-h-screen">
         <ThemeProvider>
           <DesignProvider>
-            <div className="ambient-bg" aria-hidden="true"></div>
+            <OpticalEffects />
             <Header />
-            <main className="relative z-10 flex-1">
-              {children}
-            </main>
+            <PageCanvas>{children}</PageCanvas>
             <Footer />
           </DesignProvider>
         </ThemeProvider>

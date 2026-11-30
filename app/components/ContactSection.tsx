@@ -1,14 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Mail, MapPin, Phone, Send, CheckCircle } from 'lucide-react';
-import { useDesign } from '@/app/providers/DesignProvider';
-import { useTheme } from '@/app/providers/ThemeProvider';
-import { getCardClasses, getAnimationDelay } from '@/app/design/variants';
+import { CONTACT_SUBJECT_EVENT } from '@/app/lib/contactIntent';
 
 export default function ContactSection() {
-  const { variant } = useDesign();
-  const { isDark } = useTheme();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -17,21 +13,47 @@ export default function ContactSection() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
-  const cardBase = getCardClasses(variant, isDark);
+  const [prefilledNote, setPrefilledNote] = useState(false);
+
+  // Support pre-filling the subject line from section CTAs or ?subject= URL parameter
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlSubject = params.get('subject');
+      if (urlSubject) {
+        setFormData((prev) => ({ ...prev, subject: urlSubject }));
+        setPrefilledNote(true);
+      }
+    } catch {
+      // Ignore URLSearchParams errors
+    }
+
+    const handlePrefill = (event: Event) => {
+      const customEvent = event as CustomEvent<string>;
+      if (typeof customEvent.detail === 'string') {
+        setFormData((prev) => ({ ...prev, subject: customEvent.detail }));
+        setPrefilledNote(true);
+        setSubmitSuccess(false);
+      }
+    };
+
+    window.addEventListener(CONTACT_SUBJECT_EVENT, handlePrefill);
+    return () => window.removeEventListener(CONTACT_SUBJECT_EVENT, handlePrefill);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
+      const response = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
-          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || "YOUR_ACCESS_KEY_HERE",
+          access_key: process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY || 'YOUR_ACCESS_KEY_HERE',
           name: formData.name,
           email: formData.email,
           subject: formData.subject,
@@ -42,147 +64,164 @@ export default function ContactSection() {
       const result = await response.json();
       if (result.success) {
         setSubmitSuccess(true);
-        setTimeout(() => {
+        setPrefilledNote(false);
+        window.setTimeout(() => {
           setFormData({ name: '', email: '', subject: '', message: '' });
           setSubmitSuccess(false);
         }, 5000);
       } else {
-        console.error("Error from Web3Forms:", result);
-        alert("Something went wrong. Please try again or use the email link directly.");
+        console.error('Error from Web3Forms:', result);
+        alert('Something went wrong. Please try again or use the email link directly.');
       }
     } catch (error) {
       console.error(error);
-      alert("Failed to send message. Please try again later.");
+      alert('Failed to send message. Please try again later.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
+    if (e.target.name === 'subject') {
+      setPrefilledNote(false);
+    }
+    setFormData((prev) => ({
+      ...prev,
       [e.target.name]: e.target.value,
-    });
+    }));
   };
 
   return (
-    <div className="bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl rounded-[2rem] p-6 sm:p-10 lg:p-12 shadow-2xl border border-gray-200/50 dark:border-gray-700/50 animate-fadeInUp space-y-12">
-      <div>
-        <h2 className="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-6">
-          Get in Touch
-        </h2>
-        <p className="text-gray-700 dark:text-gray-300 text-base md:text-xl leading-relaxed max-w-3xl">
-          For collaboration opportunities, supervision enquiries, or professional engagements, please send a message below or use direct contact details.
-        </p>
-      </div>
+    <div className="surface-card p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+      {/* Left Column: Direct Details & Map */}
+      <div className="lg:col-span-5 space-y-6">
+        <div className="space-y-2.5">
+          <div className="font-mono-tech text-xs font-semibold tracking-wider" style={{ color: 'var(--accent)' }}>
+            <span className="only-lens-1">05 · CORRESPONDENCE</span>
+            <span className="only-lens-2">05 // DIRECT CONTACT</span>
+          </div>
+          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight m-0" style={{ color: 'var(--ink-primary)' }}>
+            Get in Touch
+          </h2>
+          <p className="text-sm sm:text-base leading-relaxed m-0" style={{ color: 'var(--ink-secondary)' }}>
+            For collaboration opportunities, supervision enquiries, or advisory and forensic optometry engagements, send a message or reach out directly.
+          </p>
+        </div>
 
-      <div className="grid lg:grid-cols-2 gap-8">
-        {/* Contact Information */}
-        <div className="space-y-8 lg:pr-8">
-          <div
-            className={`animate-fadeInUp`}
-            style={{
-              animationDelay: getAnimationDelay(0, variant),
-            }}
-          >
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-              Contact Details
-            </h3>
-            
-            <div className="space-y-6">
-              {/* Email */}
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center border border-emerald-200 dark:border-emerald-800/50">
-                  <Mail className="w-6 h-6 text-teal-600 dark:text-teal-400" />
-                </div>
-                <div className="pt-1">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Email</h4>
-                  <a 
-                    href="mailto:p.turnbull@auckland.ac.nz"
-                    className="text-teal-600 dark:text-teal-400 hover:text-amber-500 transition-colors"
-                  >
-                    p.turnbull@auckland.ac.nz
-                  </a>
-                </div>
-              </div>
-
-              {/* Phone */}
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center border border-emerald-200 dark:border-emerald-800/50">
-                  <Phone className="w-6 h-6 text-teal-600 dark:text-teal-400" />
-                </div>
-                <div className="pt-1">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Phone</h4>
-                  <a 
-                    href="tel:+6493737599"
-                    className="text-teal-600 dark:text-teal-400 hover:text-amber-500 transition-colors"
-                  >
-                    +64 9 373 7599 Ext. 82352
-                  </a>
-                </div>
-              </div>
-
-              {/* Address */}
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg flex items-center justify-center border border-emerald-200 dark:border-emerald-800/50">
-                  <MapPin className="w-6 h-6 text-teal-600 dark:text-teal-400" />
-                </div>
-                <div className="pt-1">
-                  <h4 className="font-semibold text-gray-900 dark:text-white mb-1">Office Address</h4>
-                  <p className="text-gray-600 dark:text-gray-400">
-                    School of Optometry and Vision Science<br />
-                    University of Auckland<br />
-                    85 Park Road, Grafton<br />
-                    Auckland 1023, New Zealand
-                  </p>
-                </div>
-              </div>
+        <div className="space-y-4 text-sm">
+          <div className="flex items-start gap-3.5">
+            <div
+              className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+            >
+              <Mail className="w-4 h-4" />
             </div>
+            <div>
+              <div className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
+                Email
+              </div>
+              <a
+                href="mailto:p.turnbull@auckland.ac.nz"
+                className="font-medium underline underline-offset-4 transition-opacity hover:opacity-80"
+                style={{ color: 'var(--accent)' }}
+              >
+                p.turnbull@auckland.ac.nz
+              </a>
+            </div>
+          </div>
 
-            {/* Map */}
-            <div className="relative w-full h-[250px] rounded-xl overflow-hidden mt-8 border border-gray-200/50 dark:border-white/10 opacity-90 hover:opacity-100 transition-opacity">
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3192.4340587886594!2d174.76532831531485!3d-36.857631579934676!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6d0d47fb5a9ce6fb%3A0x4b1f6c1c6d0e8b8e!2s85%20Park%20Road%2C%20Grafton%2C%20Auckland%201023!5e0!3m2!1sen!2snz!4v1709280000000"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="rounded-xl"
-              />
+          <div className="flex items-start gap-3.5">
+            <div
+              className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+            >
+              <Phone className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
+                Phone
+              </div>
+              <a
+                href="tel:+6493737599"
+                className="font-medium no-underline hover:underline underline-offset-4"
+                style={{ color: 'var(--ink-primary)' }}
+              >
+                +64 9 373 7599 Ext. 82352
+              </a>
+            </div>
+          </div>
+
+          <div className="flex items-start gap-3.5">
+            <div
+              className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
+              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+            >
+              <MapPin className="w-4 h-4" />
+            </div>
+            <div>
+              <div className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
+                Office Address
+              </div>
+              <p className="m-0 leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
+                School of Optometry and Vision Science<br />
+                University of Auckland<br />
+                85 Park Road, Grafton, Auckland 1023
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Contact Form */}
+        {/* Embedded Campus Map */}
         <div
-          className={`animate-fadeInUp`}
-          style={{
-            animationDelay: getAnimationDelay(1, variant),
-          }}
+          className="relative w-full h-[210px] rounded-xl overflow-hidden"
+          style={{ border: '1px solid var(--border-subtle)' }}
         >
-          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
-            Send a Message
-          </h3>
+          <iframe
+            title="University of Auckland School of Optometry and Vision Science location"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3192.4340587886594!2d174.76532831531485!3d-36.857631579934676!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6d0d47fb5a9ce6fb%3A0x4b1f6c1c6d0e8b8e!2s85%20Park%20Road%2C%20Grafton%2C%20Auckland%201023!5e0!3m2!1sen!2snz!4v1709280000000"
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </div>
 
-          {submitSuccess ? (
-            <div className="flex flex-col items-center justify-center py-12 text-center h-full">
-              <div className="w-20 h-20 bg-teal-100 dark:bg-teal-900/30 rounded-full flex items-center justify-center mb-6 border border-teal-200 dark:border-teal-800/50">
-                <CheckCircle className="w-10 h-10 text-teal-500" />
-              </div>
-              <h4 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-                Message Sent!
-              </h4>
-              <p className="text-gray-600 dark:text-gray-400">
-                Thank you for getting in touch. I will respond as soon as possible.
-              </p>
+      {/* Right Column: Contact Form */}
+      <div className="lg:col-span-7 flex flex-col justify-center">
+        <h3 className="font-display text-xl sm:text-2xl font-semibold m-0 mb-5" style={{ color: 'var(--ink-primary)' }}>
+          Send a Message
+        </h3>
+
+        {submitSuccess ? (
+          <div
+            className="flex flex-col items-center justify-center py-12 px-6 text-center rounded-xl space-y-3"
+            style={{
+              background: 'var(--bg-page)',
+              border: '1px solid var(--border-strong)',
+            }}
+          >
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center"
+              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+            >
+              <CheckCircle className="w-8 h-8" />
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <h4 className="font-display text-2xl font-semibold m-0" style={{ color: 'var(--ink-primary)' }}>
+              Message Sent
+            </h4>
+            <p className="text-sm m-0 max-w-sm" style={{ color: 'var(--ink-secondary)' }}>
+              Thank you for getting in touch. I will respond as soon as possible.
+            </p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  Name *
+                <label htmlFor="name" className="block font-mono-tech text-xs mb-1.5" style={{ color: 'var(--ink-muted)' }}>
+                  Your Name *
                 </label>
                 <input
                   type="text"
@@ -191,13 +230,19 @@ export default function ContactSection() {
                   required
                   value={formData.name}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                   placeholder="Your name"
+                  className="w-full px-3.5 py-2.5 text-sm outline-none transition-colors"
+                  style={{
+                    background: 'var(--bg-page)',
+                    border: '1px solid var(--border-strong)',
+                    color: 'var(--ink-primary)',
+                    borderRadius: 'var(--radius-card)',
+                  }}
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+                <label htmlFor="email" className="block font-mono-tech text-xs mb-1.5" style={{ color: 'var(--ink-muted)' }}>
                   Email *
                 </label>
                 <input
@@ -207,63 +252,95 @@ export default function ContactSection() {
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
                   placeholder="your.email@example.com"
+                  className="w-full px-3.5 py-2.5 text-sm outline-none transition-colors"
+                  style={{
+                    background: 'var(--bg-page)',
+                    border: '1px solid var(--border-strong)',
+                    color: 'var(--ink-primary)',
+                    borderRadius: 'var(--radius-card)',
+                  }}
                 />
               </div>
+            </div>
 
-              <div>
-                <label htmlFor="subject" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label htmlFor="subject" className="block font-mono-tech text-xs m-0" style={{ color: 'var(--ink-muted)' }}>
                   Subject *
                 </label>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  required
-                  value={formData.subject}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all outline-none"
-                  placeholder="What's this about?"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1.5">
-                  Message *
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  rows={5}
-                  value={formData.message}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-700 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all resize-none outline-none"
-                  placeholder="Your message..."
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-[#17675e] to-[#36745f] hover:from-[#12574f] hover:to-[#2b624f] text-white rounded-xl font-semibold transition-all shadow-[0_0_20px_rgba(36,139,123,0.3)] hover:shadow-[0_0_30px_rgba(36,139,123,0.5)] disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 mt-2"
-              >
-                {isSubmitting ? (
-                  <>
-                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  <>
-                    <Send size={18} />
-                    Send Message
-                  </>
+                {prefilledNote && (
+                  <span
+                    className="font-mono-tech text-[11px] px-2 py-0.5 rounded-full"
+                    style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+                  >
+                    Pre-filled · editable
+                  </span>
                 )}
-              </button>
-            </form>
-          )}
-        </div>
+              </div>
+              <input
+                type="text"
+                id="subject"
+                name="subject"
+                required
+                value={formData.subject}
+                onChange={handleChange}
+                placeholder="What's this about?"
+                className="w-full px-3.5 py-2.5 text-sm outline-none transition-colors"
+                style={{
+                  background: 'var(--bg-page)',
+                  border: '1px solid var(--border-strong)',
+                  color: 'var(--ink-primary)',
+                  borderRadius: 'var(--radius-card)',
+                }}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="message" className="block font-mono-tech text-xs mb-1.5" style={{ color: 'var(--ink-muted)' }}>
+                Message *
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                required
+                rows={5}
+                value={formData.message}
+                onChange={handleChange}
+                placeholder="Your message…"
+                className="w-full px-3.5 py-2.5 text-sm outline-none resize-none transition-colors"
+                style={{
+                  background: 'var(--bg-page)',
+                  border: '1px solid var(--border-strong)',
+                  color: 'var(--ink-primary)',
+                  borderRadius: 'var(--radius-card)',
+                }}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="glint-surface w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 mt-1"
+              style={{
+                background: 'var(--accent)',
+                color: 'var(--accent-ink)',
+              }}
+            >
+              {isSubmitting ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  <span>Sending…</span>
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" />
+                  <span>Send Message</span>
+                </>
+              )}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );
