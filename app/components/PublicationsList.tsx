@@ -403,61 +403,36 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
                 return (
                   <article key={pub.id} className="surface-card p-5 sm:p-6 space-y-3">
                     {/* Metadata & Multi-Theme Tags Row */}
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5 font-mono-tech text-xs">
-                        <span
-                          className="px-2 py-0.5 rounded font-semibold"
-                          style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-                        >
-                          {pub.year}
-                        </span>
-                        <span
-                          className="px-2 py-0.5 rounded font-semibold uppercase"
-                          style={typeBadgeStyle}
-                        >
-                          {pub.type}
-                        </span>
-                        {pub.themes.map((topic) => {
-                          const isSelected = selectedTopics.has(topic);
-                          return (
-                            <button
-                              key={topic}
-                              type="button"
-                              onClick={() => handleTopicToggle(topic)}
-                              className="px-2.5 py-0.5 rounded-full transition-colors"
-                              style={{
-                                background: isSelected ? 'var(--accent)' : 'var(--bg-surface-alt)',
-                                color: isSelected ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                              }}
-                            >
-                              {topic}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => handleCopyCitation(pub, 'apa')}
-                        className="inline-flex items-center gap-1.5 font-mono-tech text-xs px-2.5 py-1 rounded transition-colors shrink-0"
-                        style={{
-                          border: '1px solid var(--border-subtle)',
-                          color: copiedKey === `${pub.id}:apa` ? 'var(--accent)' : 'var(--ink-secondary)',
-                          background: copiedKey === `${pub.id}:apa` ? 'var(--accent-soft)' : 'transparent',
-                        }}
+                    <div className="flex flex-wrap items-center gap-1.5 font-mono-tech text-xs">
+                      <span
+                        className="px-2 py-0.5 rounded font-semibold"
+                        style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
                       >
-                        {copiedKey === `${pub.id}:apa` ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" />
-                            <span>Copied APA</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>Copy APA</span>
-                          </>
-                        )}
-                      </button>
+                        {pub.year}
+                      </span>
+                      <span
+                        className="px-2 py-0.5 rounded font-semibold uppercase"
+                        style={typeBadgeStyle}
+                      >
+                        {pub.type}
+                      </span>
+                      {pub.themes.map((topic) => {
+                        const isSelected = selectedTopics.has(topic);
+                        return (
+                          <button
+                            key={topic}
+                            type="button"
+                            onClick={() => handleTopicToggle(topic)}
+                            className="px-2.5 py-0.5 rounded-full transition-colors"
+                            style={{
+                              background: isSelected ? 'var(--accent)' : 'var(--bg-surface-alt)',
+                              color: isSelected ? 'var(--accent-ink)' : 'var(--ink-secondary)',
+                            }}
+                          >
+                            {topic}
+                          </button>
+                        );
+                      })}
                     </div>
 
                     {/* Title */}
@@ -524,6 +499,29 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
                         <span style={{ color: 'var(--border-strong)' }} aria-hidden="true">
                           ·
                         </span>
+
+                        <button
+                          type="button"
+                          onClick={() => handleCopyCitation(pub, 'apa')}
+                          className="inline-flex items-center gap-1 font-mono-tech text-xs px-2 py-0.5 rounded transition-colors hover:opacity-85"
+                          style={{
+                            border: '1px solid var(--border-subtle)',
+                            color: copiedKey === `${pub.id}:apa` ? 'var(--accent)' : 'var(--ink-secondary)',
+                            background: copiedKey === `${pub.id}:apa` ? 'var(--accent-soft)' : 'var(--bg-page)',
+                          }}
+                        >
+                          {copiedKey === `${pub.id}:apa` ? (
+                            <>
+                              <Check className="w-3 h-3" />
+                              <span>Copied APA</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="w-3 h-3" />
+                              <span>Copy APA</span>
+                            </>
+                          )}
+                        </button>
 
                         <button
                           type="button"
