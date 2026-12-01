@@ -4,7 +4,11 @@ import { Publication } from '../data/publications';
  * Formats a single author name to APA style (Last, F. M.)
  */
 export function formatAuthor(authorName: string): string {
-  const parts = authorName.trim().split(/\s+/);
+  const trimmed = authorName.trim();
+  if (/study group|consortium|et al\./i.test(trimmed)) {
+    return trimmed;
+  }
+  const parts = trimmed.split(/\s+/);
   if (parts.length === 1) return parts[0];
   
   const last = parts.pop()!;
@@ -55,6 +59,8 @@ export function generateAPACitation(pub: Publication): string {
     else apa += `.`;
   } else if (pub.type === 'report') {
     apa += ` [Report].`;
+  } else if (pub.type === 'media') {
+    apa += ` [Media].`;
   }
   
   if (pub.doi) {

@@ -1,60 +1,12 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { publications, Publication } from '../data/publications';
+import { publications, Publication, RESEARCH_THEMES, ResearchTheme } from '../data/publications';
 import { generateAPACitation } from '../utils/citation';
 import { ExternalLink, FileText, Users, X, Search, Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { PUBLICATIONS_FILTER_EVENT } from '@/app/lib/contactIntent';
 
 const ITEMS_PER_PAGE = 10;
-
-const TOPIC_RULES: Array<{ topic: string; patterns: RegExp[] }> = [
-  {
-    topic: 'Myopia & Refractive Error',
-    patterns: [/myopia/i, /refractive/i, /defocus/i, /astigmat/i, /emmetrop/i],
-  },
-  {
-    topic: 'Ocular Surface & Dry Eye',
-    patterns: [/dry eye/i, /tear film/i, /meibomian/i, /ocular surface/i, /lipid layer/i],
-  },
-  {
-    topic: 'Eye Movements & Oculomotor',
-    patterns: [/eye movement/i, /oculomotor/i, /saccade/i, /optokinetic/i, /nystagmus/i, /vergence/i],
-  },
-  {
-    topic: 'Retina & Electrophysiology',
-    patterns: [/retina/i, /retinal/i, /mfERG/i, /electrophysiolog/i, /ERG/i],
-  },
-  {
-    topic: 'Imaging & MRI',
-    patterns: [/MRI/i, /magnetic/i, /arterial spin/i, /perfusion/i],
-  },
-  {
-    topic: 'Brain Injury & Neurology',
-    patterns: [/brain injury/i, /mTBI/i, /traumatic/i, /neurolog/i, /diplopia/i],
-  },
-  {
-    topic: 'Vision Technology & VR',
-    patterns: [/virtual reality/i, /VR/i, /eye tracker/i, /computer vision/i, /technology/i, /artificial intelligence/i],
-  },
-  {
-    topic: 'Public Health & Equity',
-    patterns: [/equity/i, /public health/i, /global health/i, /survey/i, /access/i, /health disparities/i],
-  },
-  {
-    topic: 'Optometry Practice & Workforce',
-    patterns: [/optometry/i, /workforce/i, /dispensing/i, /guidelines/i, /clinical/i, /prescribing/i, /scope of practice/i],
-  },
-  {
-    topic: 'Contact Lenses & Myopia Control',
-    patterns: [/contact lens/i, /contact lenses/i, /myopia control/i, /orthokerat/i],
-  },
-];
-
-const mapKeywordToTopic = (keyword: string) => {
-  const matched = TOPIC_RULES.find((rule) => rule.patterns.some((pattern) => pattern.test(keyword)));
-  return matched?.topic ?? null;
-};
 
 interface PublicationsListProps {
   showTitle?: boolean;
@@ -85,29 +37,13 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
     return () => window.removeEventListener(PUBLICATIONS_FILTER_EVENT, handleFilterEvent);
   }, []);
 
-  const topicsById = useMemo(() => {
-    const record: Record<string, string[]> = {};
+  const allTopics = useMemo<ResearchTheme[]>(() => {
+    const usedThemes = new Set<ResearchTheme>();
     publications.forEach((pub) => {
-      const topicSet = new Set<string>();
-      pub.keywords?.forEach((keyword) => {
-        const topic = mapKeywordToTopic(keyword);
-        if (topic) topicSet.add(topic);
-      });
-      if (topicSet.size === 0 && pub.keywords?.length) {
-        topicSet.add('Other');
-      }
-      record[pub.id] = Array.from(topicSet).sort();
+      pub.themes.forEach((theme) => usedThemes.add(theme));
     });
-    return record;
+    return RESEARCH_THEMES.filter((theme) => usedThemes.has(theme));
   }, []);
-
-  const allTopics = useMemo(() => {
-    const topicSet = new Set<string>();
-    Object.values(topicsById).forEach((topics) => {
-      topics.forEach((topic) => topicSet.add(topic));
-    });
-    return Array.from(topicSet).sort();
-  }, [topicsById]);
 
   const yearStats = useMemo(() => {
     const counts = new Map<number, number>();
@@ -130,7 +66,7 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
     return publications.filter((pub) => {
       const topicMatch =
         selectedTopics.size === 0 ||
-        (topicsById[pub.id] ?? []).some((topic) => selectedTopics.has(topic));
+        pub.themes.some((theme) => selectedTopics.has(theme));
       const yearMatch = selectedYears.size === 0 || selectedYears.has(pub.year);
       const searchMatch =
         !normalizedQuery ||
@@ -138,12 +74,14 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
         pub.authors.some((a) => a.toLowerCase().includes(normalizedQuery)) ||
         pub.journal?.toLowerCase().includes(normalizedQuery) ||
         pub.conference?.toLowerCase().includes(normalizedQuery) ||
+        pub.type.toLowerCase().includes(normalizedQuery) ||
+        pub.themes.some((theme) => theme.toLowerCase().includes(normalizedQuery)) ||
         pub.keywords?.some((keyword) => keyword.toLowerCase().includes(normalizedQuery)) ||
         (pub.summary && pub.summary.toLowerCase().includes(normalizedQuery));
 
       return topicMatch && yearMatch && searchMatch;
     });
-  }, [selectedTopics, selectedYears, topicsById, searchQuery]);
+  }, [selectedTopics, selectedYears, searchQuery]);
 
   const totalPages = Math.ceil(filteredPublications.length / ITEMS_PER_PAGE);
   const visibleCount = currentPage * ITEMS_PER_PAGE;
@@ -379,8 +317,12 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
             <div className="space-y-4">
               {currentPublications.map((pub) => {
                 const isExpanded = expandedCitations.has(pub.id);
-                const pubTopics = topicsById[pub.id] ?? [];
-                const isReport = pub.type === 'report';
+                const typeBadgeStyle =
+                  pub.type === 'report'
+                    ? { background: 'var(--accent-2-soft)', color: 'var(--accent-2)' }
+                    : pub.type === 'media'
+                    ? { background: 'var(--accent-3-soft)', color: 'var(--accent-3)' }
+                    : { background: 'var(--bg-surface-alt)', color: 'var(--ink-secondary)' };
 
                 return (
                   <article key={pub.id} className="surface-card p-5 sm:p-6 space-y-3">
@@ -395,14 +337,11 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
                         </span>
                         <span
                           className="px-2 py-0.5 rounded font-semibold uppercase"
-                          style={{
-                            background: isReport ? 'var(--accent-2-soft)' : 'var(--bg-surface-alt)',
-                            color: isReport ? 'var(--accent-2)' : 'var(--ink-secondary)',
-                          }}
+                          style={typeBadgeStyle}
                         >
                           {pub.type}
                         </span>
-                        {pubTopics.map((topic) => {
+                        {pub.themes.map((topic) => {
                           const isSelected = selectedTopics.has(topic);
                           return (
                             <button

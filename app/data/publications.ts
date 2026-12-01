@@ -1,3 +1,18 @@
+export const RESEARCH_THEMES = [
+  'Brain Injury & Neurology',
+  'Contact Lenses & Myopia Control',
+  'Eye Movements & Oculomotor',
+  'Myopia & Refractive Error',
+  'Ocular Imaging & Diagnostics',
+  'Ocular Surface & Dry Eye',
+  'Optometry Practice & Workforce',
+  'Public Health & Equity',
+  'Retina, Choroid & Electrophysiology',
+  'Vision Technology, VR & AI',
+] as const;
+
+export type ResearchTheme = (typeof RESEARCH_THEMES)[number];
+
 export interface Publication {
   id: string;
   title: string;
@@ -9,8 +24,10 @@ export interface Publication {
   pages?: string;
   doi?: string;
   url?: string;
-  summary: string;
-  type: 'journal' | 'report';
+  abstract?: string;
+  summary?: string;
+  type: 'journal' | 'report' | 'media';
+  themes: ResearchTheme[];
   keywords?: string[];
 }
 
@@ -32,6 +49,11 @@ export const publications: Publication[] = [
     "url": "https://www.phcc.org.nz/briefing/including-eye-health-aotearoa-new-zealands-health-budget-sight-last",
     "summary": "This briefing proposes public funding for routine eye examinations and spectacles in Aotearoa New Zealand. It outlines how cost barriers delay care, particularly for Māori, Pacific peoples and low-income households, and argues that investment in community optometry could improve access and reduce preventable vision loss.",
     "type": "report",
+    "themes": [
+      "Myopia & Refractive Error",
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "eye health",
       "public health",
@@ -43,7 +65,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "73",
-    "doi": "10.1080/08164622.2026.2751180",
     "title": "Causative factors and outcomes of pyogenic granulomas presenting to a hospital eye clinic",
     "authors": [
       "Richard Johnson",
@@ -52,9 +73,15 @@ export const publications: Publication[] = [
     ],
     "year": 2026,
     "journal": "Clinical and Experimental Optometry",
+    "doi": "10.1080/08164622.2026.2751180",
     "url": "https://www.tandfonline.com/doi/full/10.1080/08164622.2026.2751180",
     "summary": "This retrospective audit reviewed 49 cases of ocular pyogenic granuloma presenting to a hospital acute eye clinic between 2009 and 2024. Ruptured chalazia were the most common trigger, and most lesions resolved with topical medication, with a median time to resolution of one month. The findings support a community optometry pathway for first-line topical treatment with appropriate diagnostic assessment and intraocular pressure monitoring, reserving surgical referral for persistent lesions.",
     "type": "journal",
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "pyogenic granuloma",
       "conjunctival disorders",
@@ -69,7 +96,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "74",
-    "doi": "10.1080/02713683.2026.2727290",
     "title": "Head vs Screen-Mounted Eye Trackers: Comparisons Across Ethnic Diversity",
     "authors": [
       "Alice Cade",
@@ -81,9 +107,16 @@ export const publications: Publication[] = [
     "year": 2026,
     "journal": "Current Eye Research",
     "pages": "1-9",
+    "doi": "10.1080/02713683.2026.2727290",
     "url": "https://pubmed.ncbi.nlm.nih.gov/42708428/",
     "summary": "This crossover study compared head-mounted and screen-mounted eye trackers in 40 healthy participants with varied iris colours and skin types. Device performance differed across these features: the screen-mounted tracker performed better with lighter skin and non-brown irises, while the head-mounted tracker performed better with darker skin and brown irises. The head-mounted device captured more usable data overall but had lower accuracy and precision. The findings highlight the need to validate eye tracking technology across diverse populations.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Optometry Practice & Workforce",
+      "Public Health & Equity",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "eye movements",
       "eye tracker",
@@ -95,7 +128,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "72",
-    "doi": "10.1152/function.046.2026",
     "title": "A clear view at altitude: layer-specific control of the choroidal circulation.",
     "authors": [
       "Fan JL",
@@ -105,9 +137,15 @@ export const publications: Publication[] = [
     "journal": "Function (Oxford, England)",
     "volume": "7(4)",
     "pages": "e0462026",
+    "doi": "10.1152/function.046.2026",
     "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13387085/",
-    "summary": "This paper examines how choroidal blood flow is regulated across distinct vascular layers during altitude-related changes in oxygen availability. It highlights layer-specific mechanisms that help the eye maintain adequate circulation and visual performance in changing environmental conditions.",
+    "summary": "This invited perspective discusses emerging functional OCT (f-OCT) evidence showing that superficial and deep choroidal vascular layers respond distinctly during acute and prolonged high-altitude hypoxia (3,800 m). It examines how layer-specific choroidal regulation balances outer retinal metabolism with optical focal stability, and considers translational applications for microgravity and ischaemic retinal disease.",
     "type": "journal",
+    "themes": [
+      "Myopia & Refractive Error",
+      "Ocular Imaging & Diagnostics",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "choroid",
       "ocular circulation",
@@ -120,7 +158,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "71",
-    "doi": "10.1002/ovs2.70088",
     "title": "Global scope of glaucoma clinical practice for optometrists",
     "authors": [
       "Jonathan Denniss",
@@ -138,8 +175,14 @@ export const publications: Publication[] = [
     "journal": "Optometry and Vision Science",
     "volume": "103(7)",
     "pages": "e70088",
+    "doi": "10.1002/ovs2.70088",
     "summary": "This review maps the evolving global scope of optometric glaucoma care across Africa, Australia and New Zealand, Canada, Europe, the United Kingdom, and the United States. It shows a broad shift from case-finding toward diagnostic and therapeutic management, while highlighting persistent barriers such as regulatory restrictions, uneven funding, equipment limitations, and training variation. The paper argues that addressing these system constraints is essential if optometrists are to expand sustainable access to glaucoma care.",
     "type": "journal",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "glaucoma",
       "optometry",
@@ -151,7 +194,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "68",
-    "doi": "10.1080/08164622.2026.2652580",
     "title": "Optometrist attitudes towards delivering intravitreal injections in Aotearoa New Zealand",
     "authors": [
       "Philip RK Turnbull",
@@ -162,8 +204,14 @@ export const publications: Publication[] = [
     "year": 2026,
     "journal": "Clinical and Experimental Optometry",
     "pages": "1-4",
-    "summary": "This study examines optometrists' attitudes toward expanding scope of practice to include intravitreal injections in Aotearoa New Zealand. The findings identify key enablers and barriers, including training pathways, governance, and confidence in shared-care delivery. The paper provides practical direction for workforce planning and service models aimed at improving access to timely retinal care.",
+    "doi": "10.1080/08164622.2026.2652580",
+    "summary": "Surveying 86 Aotearoa New Zealand optometrists (57.3% response rate), this study found that 52.3% across urban and rural regions were interested in delivering intravitreal injections. Identifying key training, governance, and shared-care enablers, the authors recommend an initial hospital-based pilot before broader community rollout.",
     "type": "journal",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "optometry",
       "intravitreal injections",
@@ -175,7 +223,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "69",
-    "doi": "10.1080/08164622.2026.2624750",
     "title": "Models of multidisciplinary team-based care involving optometrists in Australia and New Zealand: narrative review and synthesis of implementation issues",
     "authors": [
       "Jessie Huang-Lung",
@@ -190,8 +237,13 @@ export const publications: Publication[] = [
     "year": 2026,
     "journal": "Clinical and Experimental Optometry",
     "pages": "1-15",
+    "doi": "10.1080/08164622.2026.2624750",
     "summary": "This narrative review synthesises multidisciplinary team-based care models that include optometrists across Australia and New Zealand. It highlights recurring implementation challenges around role clarity, referral pathways, funding settings, and interprofessional communication. The synthesis outlines system-level considerations for scaling collaborative care while maintaining quality and equitable access.",
     "type": "journal",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "optometry",
       "workforce",
@@ -203,7 +255,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "70",
-    "doi": "10.1080/02699052.2026.2651864",
     "title": "Objective oculomotor markers of mTBI: a three-timepoint case report",
     "authors": [
       "A Cade",
@@ -212,71 +263,27 @@ export const publications: Publication[] = [
     ],
     "year": 2026,
     "journal": "Brain Injury",
+    "volume": "40(8)",
     "pages": "717-721",
-    "summary": "This case report tracks objective oculomotor outcomes across three timepoints in mild traumatic brain injury. Serial measurements show how eye-movement metrics can capture dynamic recovery patterns that may not be evident on routine assessment alone. The report supports the potential value of oculomotor markers as practical adjuncts for monitoring mTBI progression.",
+    "doi": "10.1080/02699052.2026.2651864",
+    "summary": "Using immersive 3D virtual reality eye tracking (HTC Vive Pro Eye), this case report tracked a 49-year-old male across pre-injury baseline, one week post-concussion, and 11 weeks into recovery. Objective oculomotor and autonomic deficits persisted even as clinical symptoms improved, illustrating the value of serial VR eye tracking for monitoring mTBI recovery.",
     "type": "journal",
+    "themes": [
+      "Brain Injury & Neurology",
+      "Eye Movements & Oculomotor",
+      "Optometry Practice & Workforce",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "oculomotor",
       "mTBI",
       "brain injury",
       "eye movements",
       "case report"
-    ],
-    "volume": "40(8)"
-  },
-  {
-    "id": "1",
-    "doi": "10.1080/08164622.2024.2377391",
-    "title": "Response of the human choroid to short-term changes in eyelid and periocular temperature",
-    "authors": [
-      "Safal Khanal",
-      "Philip RK Turnbull",
-      "Lucia Kim",
-      "John R Phillips"
-    ],
-    "year": 2025,
-    "journal": "Clinical and Experimental Optometry",
-    "volume": "108(5)",
-    "pages": "578-584",
-    "url": "https://scholar.google.com/scholar?q=Response+of+the+human+choroid+to+short-term+changes+in+eyelid+and+periocular+temperature",
-    "summary": "This study utilised OCT to demonstrate that local cooling of the anterior eye via the eyelid causes a small but statistically significant increase in macular choroidal thickness. These findings suggest that the choroid plays a rapid thermoregulatory role and highlight environmental temperature as a confounding factor that must be controlled in clinical myopia research.",
-    "type": "journal",
-    "keywords": [
-      "choroid",
-      "eyelid temperature",
-      "periocular temperature",
-      "ocular physiology",
-      "Clinical Optometry"
-    ]
-  },
-  {
-    "id": "2",
-    "doi": "10.1080/08164622.2025.2460609",
-    "volume": "108(8)",
-    "title": "The expanding scope of the Aotearoa New Zealand optometric workforce",
-    "authors": [
-      "Philip RK Turnbull",
-      "Inhae Park",
-      "Richard Johnson"
-    ],
-    "year": 2025,
-    "journal": "Clinical and Experimental Optometry",
-    "pages": "1078-1080",
-    "url": "https://scholar.google.com/scholar?q=The+expanding+scope+of+the+Aotearoa+New+Zealand+optometric+workforce",
-    "summary": "An analysis of a decade of professional data reveals that NZ optometrists have safely issued over half a million prescriptions, primarily for glaucoma and dry eye. The report advocates for the further expansion of the optometric scope into intravitreal injections and laser procedures to improve national eye care equity and reduce hospital waitlists.",
-    "type": "journal",
-    "keywords": [
-      "Optometry",
-      "New Zealand",
-      "Scope of Practice",
-      "Healthcare Workforce",
-      "Allied Health"
     ]
   },
   {
     "id": "3",
-    "doi": "10.1080/08164622.2024.2433597",
-    "volume": "109(1)",
     "title": "A baseline audit of the population groups accessing optometry training clinics in Aotearoa New Zealand: looking towards equity in eye care",
     "authors": [
       "Lucy K Goodman",
@@ -290,10 +297,16 @@ export const publications: Publication[] = [
     ],
     "year": 2026,
     "journal": "Clinical and Experimental Optometry",
+    "volume": "109(1)",
     "pages": "95-101",
+    "doi": "10.1080/08164622.2024.2433597",
     "url": "https://scholar.google.com/scholar?q=A+baseline+audit+of+the+population+groups+accessing+optometry+training+clinics+in+Aotearoa+New+Zealand%3A+looking+towards+equity+in+eye+care",
     "summary": "This audit found that university-based training clinics are less accessible to people living in high-deprivation areas, who often travel the furthest for care. It recommends increasing funding for community outreach and mobile eye clinics to foster equity and provide diverse clinical training for future optometrists.",
     "type": "journal",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "optometry",
       "equity",
@@ -303,8 +316,97 @@ export const publications: Publication[] = [
     ]
   },
   {
+    "id": "8",
+    "title": "Emerging research on non-neovascular age-related macular degeneration treatments",
+    "authors": [
+      "Xiaohan Ju",
+      "Jacqueline Ramke",
+      "Philip RK Turnbull"
+    ],
+    "year": 2026,
+    "journal": "Clinical and Experimental Optometry",
+    "volume": "109(7)",
+    "pages": "1415-1423",
+    "doi": "10.1080/08164622.2025.2579872",
+    "url": "https://scholar.google.com/scholar?q=Emerging+research+on+non-neovascular+age-related+macular+degeneration+treatments",
+    "summary": "This scoping review of over 130 studies from the past decade identifies antioxidant and complement pathway inhibitors as the most promising avenues for treating geographic atrophy. It notes a 24% annual increase in research activity, signalling a significant shift towards effective atrophic AMD therapies.",
+    "type": "journal",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity",
+      "Retina, Choroid & Electrophysiology"
+    ],
+    "keywords": [
+      "non-neovascular AMD",
+      "age-related macular degeneration",
+      "geographic atrophy",
+      "retinal disease",
+      "emerging therapies"
+    ]
+  },
+  {
+    "id": "1",
+    "title": "Response of the human choroid to short-term changes in eyelid and periocular temperature",
+    "authors": [
+      "Safal Khanal",
+      "Philip RK Turnbull",
+      "Lucia Kim",
+      "John R Phillips"
+    ],
+    "year": 2025,
+    "journal": "Clinical and Experimental Optometry",
+    "volume": "108(5)",
+    "pages": "578-584",
+    "doi": "10.1080/08164622.2024.2377391",
+    "url": "https://scholar.google.com/scholar?q=Response+of+the+human+choroid+to+short-term+changes+in+eyelid+and+periocular+temperature",
+    "summary": "This study utilised OCT to demonstrate that local cooling of the anterior eye via the eyelid causes a small but statistically significant increase in macular choroidal thickness. These findings suggest that the choroid plays a rapid thermoregulatory role and highlight environmental temperature as a confounding factor that must be controlled in clinical myopia research.",
+    "type": "journal",
+    "themes": [
+      "Myopia & Refractive Error",
+      "Ocular Imaging & Diagnostics",
+      "Ocular Surface & Dry Eye",
+      "Retina, Choroid & Electrophysiology"
+    ],
+    "keywords": [
+      "choroid",
+      "eyelid temperature",
+      "periocular temperature",
+      "ocular physiology",
+      "Clinical Optometry"
+    ]
+  },
+  {
+    "id": "2",
+    "title": "The expanding scope of the Aotearoa New Zealand optometric workforce",
+    "authors": [
+      "Philip RK Turnbull",
+      "Inhae Park",
+      "Richard Johnson"
+    ],
+    "year": 2025,
+    "journal": "Clinical and Experimental Optometry",
+    "volume": "108(8)",
+    "pages": "1078-1080",
+    "doi": "10.1080/08164622.2025.2460609",
+    "url": "https://scholar.google.com/scholar?q=The+expanding+scope+of+the+Aotearoa+New+Zealand+optometric+workforce",
+    "summary": "This clinical viewpoint highlights a decade of safe therapeutic prescribing by Aotearoa New Zealand optometrists—almost half a million prescriptions issued primarily for glaucoma and dry eye with no adverse incidents of inappropriate prescribing reported. It advocates for further expanding optometric scope, including intravitreal injections and minor laser procedures, to improve eye care equity and ease hospital waitlists.",
+    "type": "journal",
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Optometry Practice & Workforce",
+      "Public Health & Equity",
+      "Retina, Choroid & Electrophysiology"
+    ],
+    "keywords": [
+      "Optometry",
+      "New Zealand",
+      "Scope of Practice",
+      "Healthcare Workforce",
+      "Allied Health"
+    ]
+  },
+  {
     "id": "4",
-    "doi": "10.12688/wellcomeopenres.23976.1",
     "title": "Participation in population-based eye health surveys is lower but more gender-balanced in high-compared to low-and middle-income countries",
     "authors": [
       "Lucy Goodman",
@@ -319,9 +421,13 @@ export const publications: Publication[] = [
     "journal": "Wellcome Open Research",
     "volume": "10",
     "pages": "203",
+    "doi": "10.12688/wellcomeopenres.23976.1",
     "url": "https://scholar.google.com/scholar?q=Participation+in+population-based+eye+health+surveys+is+lower+but+more+gender-balanced+in+high-compared+to+low-and+middle-income+countries",
-    "summary": "A systematic review of global surveys found that while participation is generally high, it is declining in high-income nations. The study highlights that gender balance is more equitable in high-income settings, whereas women are more likely to participate in lower-income regions.",
+    "summary": "A systematic review of 432 global eye health surveys (2000–2023) found that participation remained stable over time and generally high (median 89.5%), but was lower in high-income countries than in low- and middle-income settings. Participation was balanced by gender in high-income countries, whereas women participated at higher rates than men in lower-income regions.",
     "type": "journal",
+    "themes": [
+      "Public Health & Equity"
+    ],
     "keywords": [
       "eye health",
       "survey participation",
@@ -331,52 +437,31 @@ export const publications: Publication[] = [
     ]
   },
   {
-    "id": "5",
-    "doi": "10.1016/0892-8967(96)88963-2",
-    "title": "The impact of soft contact lens wear on tear film lipid layer characteristics",
-    "authors": [
-      "Jennifer P Craig",
-      "Kalika Bandamwar",
-      "Eujin Kang",
-      "Fiona Li",
-      "Philip RK Turnbull"
-    ],
-    "year": 2025,
-    "journal": "Investigative Ophthalmology & Visual Science",
-    "volume": "66(8)",
-    "pages": "5622-5622",
-    "url": "https://scholar.google.com/scholar?q=The+impact+of+soft+contact+lens+wear+on+tear+film+lipid+layer+characteristics",
-    "summary": "Published in IOVS, this study investigated how various soft contact lens materials disrupt the stability of the tear film lipid layer. The research identifies material-specific impacts that can inform the selection of lenses for patients prone to dryness and discomfort.",
-    "type": "journal",
-    "keywords": [
-      "contact lenses",
-      "tear film",
-      "lipid layer",
-      "ocular surface",
-      "dry eye"
-    ]
-  },
-  {
     "id": "6",
-    "title": "Guidelines for the use of artificial intelligence in optometry and optical dispensing  in New Zealand",
+    "title": "Guidelines for the use of artificial intelligence in optometry and optical dispensing in New Zealand",
     "authors": [
       "Philip RK Turnbull"
     ],
     "year": 2025,
     "url": "https://odob.in1touch.org/document/8314/Guidelines%20for%20use%20of%20AI%202025.pdf",
-    "summary": "This foundational report outlines the ethical and professional standards for integrating AI into New Zealand clinical practice. It focuses on diagnostic accuracy, patient data privacy, and the standardised implementation of AI-driven tools in primary eye care.",
+    "summary": "This ODOB guidance report outlines ethical, clinical, and professional standards for integrating artificial intelligence into optometry and optical dispensing in Aotearoa New Zealand. It emphasises Māori data sovereignty (tino rangatiratanga), cultural safety, auditing for demographic bias and equity, patient privacy, and retaining practitioner clinical responsibility.",
     "type": "report",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "Artificial Intelligence",
       "Optometry",
       "Optical Dispensing",
-      "New Zealand",
-      "Clinical Guidelines"
+      "Māori Data Sovereignty",
+      "Clinical Guidelines",
+      "New Zealand"
     ]
   },
   {
     "id": "7",
-    "doi": "10.31219/osf.io/s3hxa",
     "title": "Diagnosing Colour Vision Deficiencies Using Eye Movements (Without Dedicated Eye-Tracking Hardware)",
     "authors": [
       "Aryaman Taore",
@@ -388,9 +473,17 @@ export const publications: Publication[] = [
     "journal": "Journal of Eye Movement Research",
     "volume": "18(5)",
     "pages": "51",
-    "url": "https://scholar.google.com/scholar?q=Diagnosing+Colour+Vision+Deficiencies+Using+Eye+Movements+%28Without+Dedicated+Eye-Tracking+Hardware%29",
-    "summary": "This paper describes a breakthrough diagnostic test that uses a standard tablet's front camera to detect colour vision defects via reflexive eye movements. The study proves that this hardware-agnostic approach is as effective as traditional methods, making objective colour screening highly accessible.",
+    "doi": "10.3390/jemr18050051",
+    "url": "https://www.mdpi.com/1995-8692/18/5/51",
+    "summary": "This study evaluated an objective colour vision test running on an unmodified Apple iPad Pro, using built-in front-camera eye tracking to measure reflexive eye movements to drifting chromatic patterns. Tested against a gold-standard anomaloscope in 33 adults, the tablet-based test achieved 90.0% sensitivity and 91.3% specificity, offering a practical, accessible option for paediatric and clinical screening.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics",
+      "Optometry Practice & Workforce",
+      "Public Health & Equity",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "color vision deficiency",
       "eye movements",
@@ -398,30 +491,6 @@ export const publications: Publication[] = [
       "accessibility",
       "computer vision"
     ]
-  },
-  {
-    "id": "8",
-    "doi": "10.1080/08164622.2025.2579872",
-    "title": "Emerging research on non-neovascular age-related macular degeneration treatments",
-    "authors": [
-      "Xiaohan Ju",
-      "Jacqueline Ramke",
-      "Philip RK Turnbull"
-    ],
-    "year": 2026,
-    "journal": "Clinical and Experimental Optometry",
-    "pages": "1415-1423",
-    "url": "https://scholar.google.com/scholar?q=Emerging+research+on+non-neovascular+age-related+macular+degeneration+treatments",
-    "summary": "This scoping review of over 130 studies from the past decade identifies antioxidant and complement pathway inhibitors as the most promising avenues for treating geographic atrophy. It notes a 24% annual increase in research activity, signalling a significant shift towards effective atrophic AMD therapies.",
-    "type": "journal",
-    "keywords": [
-      "non-neovascular AMD",
-      "age-related macular degeneration",
-      "geographic atrophy",
-      "retinal disease",
-      "emerging therapies"
-    ],
-    "volume": "109(7)"
   },
   {
     "id": "9",
@@ -433,6 +502,10 @@ export const publications: Publication[] = [
     "url": "https://odobportal.in1touch.org/document/8495/Workforce%20survey%202024-2025.pdf",
     "summary": "This latest workforce survey report provides critical demographics and trends for the eye care profession in NZ. It serves as a strategic data source for the ODOB to identify service gaps and support a workforce that responds to evolving public needs.",
     "type": "report",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "optometry",
       "workforce",
@@ -443,7 +516,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "10",
-    "doi": "10.1038/s41598-024-63540-8",
     "title": "Classification of short and long term mild traumatic brain injury using computerized eye tracking",
     "authors": [
       "Alice Cade",
@@ -453,9 +525,16 @@ export const publications: Publication[] = [
     "journal": "Scientific reports",
     "volume": "14(1)",
     "pages": "12686",
+    "doi": "10.1038/s41598-024-63540-8",
     "url": "https://scholar.google.com/scholar?q=Classification+of+short+and+long+term+mild+traumatic+brain+injury+using+computerized+eye+tracking",
-    "summary": "This research utilised machine learning to categorise concussion stages based on oculomotor metrics like VOR gain and fixation stability. The model provides an objective pathway for identifying brain injury when standard imaging remains inconclusive.",
+    "summary": "Using a computerised eye-tracking battery and machine learning across 115 participants (55 healthy controls, 20 acute mTBI, and 40 with persistent post-concussion symptoms), this study achieved an AUC-ROC of 0.82 (balanced accuracy 0.83 control, 0.66 acute mTBI, 0.76 PPCS). The findings show promise for objective concussion classification, while noting that larger training datasets are needed before clinical deployment.",
     "type": "journal",
+    "themes": [
+      "Brain Injury & Neurology",
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "mild traumatic brain injury",
       "mTBI",
@@ -474,6 +553,10 @@ export const publications: Publication[] = [
     "url": "https://odob.health.nz/document/8129/ODOB%20Workforce%20in%20ANZ%202024%20(Final%20Online).pdf",
     "summary": "This report details the demographics of 1,295 registered practitioners and their shift towards 'top-of-scope' care post-pandemic. It emphasises the importance of multidisciplinary clinical teams in delivering effective eye healthcare across the country.",
     "type": "report",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "Optometry",
       "Dispensing Optician",
@@ -484,7 +567,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "12",
-    "doi": "10.1111/opo.13348",
     "title": "Strategies to address inequity of uncorrected refractive error in the Western Pacific: A modified Delphi process",
     "authors": [
       "Ian McCormick",
@@ -496,15 +578,22 @@ export const publications: Publication[] = [
       "S May Ho",
       "Isabelle Jalbert",
       "Belmerio Jeronimo",
-      "Elenoa Matoto‑Raikabakaba"
+      "Elenoa Matoto‑Raikabakaba",
+      "Promoting Equity in Refractive Error Services in the Western Pacific Study Group (incl. Philip RK Turnbull)"
     ],
     "year": 2024,
     "journal": "Ophthalmic and Physiological Optics",
     "volume": "44(6)",
     "pages": "1148-1161",
+    "doi": "10.1111/opo.13348",
     "url": "https://scholar.google.com/scholar?q=Strategies+to+address+inequity+of+uncorrected+refractive+error+in+the+Western+Pacific%3A+A+modified+Delphi+process",
     "summary": "Through a modified Delphi process, this study identified reducing out-of-pocket costs and increasing rural outreach as the most effective strategies for improving eye health access. It prioritises Indigenous peoples and remote populations as the key groups needing targeted refractive services.",
     "type": "journal",
+    "themes": [
+      "Myopia & Refractive Error",
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "Refractive Error",
       "Vision Impairment",
@@ -515,7 +604,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "13",
-    "doi": "10.1016/j.jclinepi.2024.111444",
     "title": "Underserved groups could be better considered within population-based eye health surveys: a methodological study",
     "authors": [
       "Lucy Goodman",
@@ -533,9 +621,13 @@ export const publications: Publication[] = [
     "journal": "Journal of Clinical Epidemiology",
     "volume": "173",
     "pages": "111444",
+    "doi": "10.1016/j.jclinepi.2024.111444",
     "url": "https://scholar.google.com/scholar?q=Underserved+groups+could+be+better+considered+within+population-based+eye+health+surveys%3A+a+methodological+study",
     "summary": "A methodological review of 388 surveys found that few prospectively design their protocols to include underserved groups during the sampling phase. It calls for a greater focus on monitoring inequality and supplementally using small-scale studies to understand specific population disparities.",
     "type": "journal",
+    "themes": [
+      "Public Health & Equity"
+    ],
     "keywords": [
       "eye health",
       "health surveys",
@@ -546,7 +638,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "14",
-    "doi": "10.1016/j.jmpt.2024.08.001",
     "title": "Cervical Spine Vibration Modifies Oculomotor Function in Young Adults with Traumatic Brain Injury",
     "authors": [
       "Alice E Cade",
@@ -556,9 +647,15 @@ export const publications: Publication[] = [
     "journal": "Journal of Manipulative and Physiological Therapeutics",
     "volume": "47(1-4)",
     "pages": "96-105",
+    "doi": "10.1016/j.jmpt.2024.08.001",
     "url": "https://scholar.google.com/scholar?q=Cervical+Spine+Vibration+Modifies+Oculomotor+Function+in+Young+Adults+with+Traumatic+Brain+Injury",
-    "summary": "This experimental study showed that 100 Hz cervical vibration significantly improves VOR and Stroop test performance in mTBI patients. These findings suggest that some optometric mTBI symptoms may result from spinal proprioceptive dysfunction rather than just neurological insult.",
+    "summary": "Comparing 20 young adults with mTBI against 20 controls, this study found poorer baseline cervical flexion-relaxation ratios in mTBI and showed that 100 Hz cervical spine vibration improved VOR gaze stability, Stroop performance, and smooth pursuit—while worsening egocentric localisation, with mixed effects in controls. The results suggest altered cervical proprioception contributes to some oculomotor deficits after mTBI.",
     "type": "journal",
+    "themes": [
+      "Brain Injury & Neurology",
+      "Eye Movements & Oculomotor",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "cervical spine",
       "vibration",
@@ -569,7 +666,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "15",
-    "doi": "10.1016/j.jmpt.2024.08.003",
     "title": "Effect of Chiropractic Intervention on Oculomotor and Attentional Visual Outcomes in Young Adults With Long-Term Mild Traumatic Brain Injury: A Randomized Controlled Trial",
     "authors": [
       "Alice E Cade",
@@ -579,9 +675,16 @@ export const publications: Publication[] = [
     "journal": "Journal of Manipulative and Physiological Therapeutics",
     "volume": "47(1-4)",
     "pages": "1-11",
+    "doi": "10.1016/j.jmpt.2024.08.003",
     "url": "https://scholar.google.com/scholar?q=Effect+of+Chiropractic+Intervention+on+Oculomotor+and+Attentional+Visual+Outcomes+in+Young+Adults+With+Long-Term+Mild+Traumatic+Brain+Injury%3A+A+Randomized+Controlled+Trial",
-    "summary": "A randomised controlled trial proved that chiropractic care improves gaze stability and cognitive performance in patients with persistent post-concussion syndrome. This study adds to the evidence that spinal function is intrinsically linked to oculomotor accuracy in head-injured populations.",
+    "summary": "This randomised controlled trial of 40 young adults with persistent post-concussion symptoms examined the visual effects of chiropractic intervention targeting cervical spine function. Chiropractic care improved fixation stability, VOR gaze stability, vertical egocentric localisation, and Stroop attention scores, although smooth pursuit tracking error worsened, underscoring complex links between spinal proprioception and oculomotor control.",
     "type": "journal",
+    "themes": [
+      "Brain Injury & Neurology",
+      "Eye Movements & Oculomotor",
+      "Optometry Practice & Workforce",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "chiropractic",
       "mild traumatic brain injury",
@@ -602,14 +705,18 @@ export const publications: Publication[] = [
     ],
     "year": 2024,
     "url": "https://odob.health.nz/site/standards-guidelines",
-    "summary": "This report provides standardised clinical protocols for the safe removal of hardened ocular deposits. It serves as a practical guide for primary care optometrists to manage these common but potentially irritative ocular features.",
+    "summary": "This ODOB clinical guideline provides standardised protocols for the safe removal of conjunctival concretions in primary optometric practice, covering clinical assessment, local anaesthesia, needle or forceps removal techniques, and post-removal management.",
     "type": "report",
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Optometry Practice & Workforce"
+    ],
     "keywords": [
-      "concretion",
-      "removal guidelines",
-      "material science",
-      "preservation",
-      "conservation"
+      "conjunctival concretions",
+      "ocular surface",
+      "clinical guidelines",
+      "optometry",
+      "Aotearoa New Zealand"
     ]
   },
   {
@@ -622,6 +729,10 @@ export const publications: Publication[] = [
     "url": "https://odob.in1touch.org/document/8266/2024%20Workforce%20survey_final.pdf",
     "summary": "This survey report analyses the current state of the profession, tracking trends in workload and the distribution of practitioners. It provides the statistical foundation for policy decisions aimed at improving eye care delivery throughout NZ.",
     "type": "report",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "Optometry",
       "Dispensing Opticians",
@@ -632,7 +743,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "18",
-    "doi": "10.1080/08164622.2022.2134763",
     "title": "Objective estimation of fusional reserves using infrared eye tracking: the digital fusion-range test",
     "authors": [
       "Tina Y Gao",
@@ -647,9 +757,16 @@ export const publications: Publication[] = [
     "journal": "Clinical and Experimental Optometry",
     "volume": "106(7)",
     "pages": "769-776",
+    "doi": "10.1080/08164622.2022.2134763",
     "url": "https://scholar.google.com/scholar?q=Objective+estimation+of+fusional+reserves+using+infrared+eye+tracking%3A+the+digital+fusion-range+test",
-    "summary": "This study introduced the 'digital fusion-range test,' which objectively measures vergence break and recovery points using consumer-grade trackers. It provides a reliable, automated alternative to traditional prism bar testing for diagnosing convergence insufficiency.",
+    "summary": "Pilot-tested in 29 healthy adults without binocular vision anomalies, this study introduced the 'digital fusion-range test,' combining consumer-grade infrared eye tracking and a dichoptic display to measure vergence break and recovery points. Objective eye-tracking estimates agreed closely with subjective responses, demonstrating a promising automated alternative to traditional prism bar testing.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics",
+      "Optometry Practice & Workforce",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "fusional reserves",
       "eye tracking",
@@ -670,9 +787,15 @@ export const publications: Publication[] = [
     "journal": "Ophthalmic and Physiological Optics",
     "volume": "43(5)",
     "pages": "1100-1109",
+    "doi": "10.1111/opo.13163",
     "url": "https://scholar.google.com/scholar?q=Dual%E2%80%90focus+contact+lenses+for+myopia+control+modify+central+retinal+electrophysiology+in+humans",
-    "summary": "Using global-flash multifocal ERG, this study demonstrated that myopia-control lenses primarily modify signalling in the central 10° of the retina. This challenges the idea that peripheral defocus is the sole driver of eye growth regulation.",
+    "summary": "Using global-flash multifocal ERG in 20 adults, this study found that dual-focus myopia-control contact lenses primarily modified electrical signalling within the central 10° of the retina, with a +2.00 D secondary power producing the largest central amplitude increase compared with +4.00 D and single-vision controls. This challenges the view that peripheral defocus alone drives optical myopia control.",
     "type": "journal",
+    "themes": [
+      "Contact Lenses & Myopia Control",
+      "Myopia & Refractive Error",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "myopia control",
       "dual-focus contact lenses",
@@ -691,6 +814,10 @@ export const publications: Publication[] = [
     "url": "https://odob.health.nz/document/7503/2022%20ODOB%20Workforce%20Survey%20Report%20(Print).pdf",
     "summary": "This annual report provides a comprehensive look at the demographics and work practices of the NZ optometric sector. It tracks the profession's resilience and its increasingly vital role in managing chronic eye disease.",
     "type": "report",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "optometry",
       "dispensing opticians",
@@ -701,9 +828,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "21",
-    "doi": "10.1249/01.mss.0000980004.82300.e0",
-    "volume": "55",
-    "pages": "31-31",
     "title": "Increasing Exercise Workload Degrades The Precision Of Rapid Eye Movements",
     "authors": [
       "Yasmin Kessner",
@@ -713,10 +837,18 @@ export const publications: Publication[] = [
       "Nicholas Gant"
     ],
     "year": 2023,
-    "journal": "LIPPINCOTT WILLIAMS & WILKINS",
+    "journal": "Medicine & Science in Sports & Exercise",
+    "volume": "55",
+    "pages": "31-31",
+    "doi": "10.1249/01.mss.0000980004.82300.e0",
     "url": "https://scholar.google.com/scholar?q=Increasing+Exercise+Workload+Degrades+The+Precision+Of+Rapid+Eye+Movements",
-    "summary": "This physiological study found that as physical exertion intensity increases, the precision and accuracy of saccadic eye movements decrease. It suggests a functional link between physical workload and the cognitive resources required for fine oculomotor control.",
+    "summary": "This physiological study measured saccadic eye movements across increasing exercise intensities, showing that rapid eye movements became faster and less precise—overshooting targets beyond foveal vision—at higher workloads. A follow-up experiment confirmed these oculomotor changes were not explained by shifts in visuospatial attention, highlighting implications for visual scanning and safety in high-intensity sport.",
     "type": "journal",
+    "themes": [
+      "Brain Injury & Neurology",
+      "Eye Movements & Oculomotor",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "exercise",
       "eye movements",
@@ -727,7 +859,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "22",
-    "doi": "10.1016/j.clae.2021.101541",
     "title": "Extended screen time and dry eye in youth",
     "authors": [
       "Alex Muntz",
@@ -745,9 +876,16 @@ export const publications: Publication[] = [
     "journal": "Contact Lens and Anterior Eye",
     "volume": "45(5)",
     "pages": "101541",
+    "doi": "10.1016/j.clae.2021.101541",
     "url": "https://scholar.google.com/scholar?q=Extended+screen+time+and+dry+eye+in+youth",
     "summary": "This research established that digital device usage and gaming are significant risk factors for DED symptoms in teenagers and young adults. The study highlights the clinical need to screen younger populations for tear film instability and provide behavioural ergonomics advice.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Ocular Surface & Dry Eye",
+      "Public Health & Equity",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "screen time",
       "dry eye",
@@ -758,7 +896,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "23",
-    "doi": "10.1080/08164622.2021.2018915",
     "title": "Clinical testing of mild traumatic brain injury using computerised eye-tracking tests",
     "authors": [
       "Alice Cade",
@@ -768,9 +905,16 @@ export const publications: Publication[] = [
     "journal": "Clinical and experimental optometry",
     "volume": "105(7)",
     "pages": "680-686",
+    "doi": "10.1080/08164622.2021.2018915",
     "url": "https://scholar.google.com/scholar?q=Clinical+testing+of+mild+traumatic+brain+injury+using+computerised+eye-tracking+tests",
     "summary": "This review provides a clinical roadmap for optometrists to use eye tracking for diagnosing TBI-induced visual deficits. It highlights the neuroanatomical overlap between eye-movement circuitry and TBI pathophysiology.",
     "type": "journal",
+    "themes": [
+      "Brain Injury & Neurology",
+      "Eye Movements & Oculomotor",
+      "Optometry Practice & Workforce",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "mTBI",
       "eye-tracking",
@@ -792,9 +936,16 @@ export const publications: Publication[] = [
     "journal": "Scientific reports",
     "volume": "12(1)",
     "pages": "7734",
+    "doi": "10.1038/s41598-022-11152-5",
     "url": "https://scholar.google.com/scholar?q=Diagnosis+of+colour+vision+deficits+using+eye+movements",
     "summary": "This study developed a novel, objective test for colour vision that uses eye movements in response to chromatic motion stimuli. It demonstrated that eye tracking can accurately characterise colour vision deficits without relying on patient verbal reports.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics",
+      "Optometry Practice & Workforce",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "color vision deficiency",
       "eye tracking",
@@ -805,7 +956,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "25",
-    "doi": "10.1111/cxo.13089",
     "title": "Oral medication prescribing by optometrists in New Zealand",
     "authors": [
       "Philip RK Turnbull",
@@ -815,9 +965,14 @@ export const publications: Publication[] = [
     "journal": "Clinical and Experimental Optometry",
     "volume": "104(3)",
     "pages": "425-427",
+    "doi": "10.1111/cxo.13089",
     "url": "https://scholar.google.com/scholar?q=Oral+medication+prescribing+by+optometrists+in+New+Zealand",
-    "summary": "This study analysed prescribing patterns, showing that optometrists primarily prescribe for acute ocular conditions with high safety and efficacy. It demonstrates the value of the expanded prescribing scope in improving patient access to urgent eye care.",
+    "summary": "Analysing national PHARMAC and ODOB prescribing records from 2014 to 2019, this study found that oral medications accounted for 3.0% of all optometrist prescriptions (4,314 scripts, rising to 3.9% in 2019), with 53% of prescribing optometrists issuing at least one oral script. The findings illustrate steady, responsible uptake of oral prescribing to support timely primary eye care.",
     "type": "journal",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "optometry",
       "oral medications",
@@ -828,7 +983,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "26",
-    "doi": "10.1038/s41598-021-87120-2",
     "title": "The effect of cellphone position on driving and gaze behaviour",
     "authors": [
       "Philip RK Turnbull",
@@ -839,9 +993,15 @@ export const publications: Publication[] = [
     "journal": "Scientific reports",
     "volume": "11(1)",
     "pages": "7692",
+    "doi": "10.1038/s41598-021-87120-2",
     "url": "https://scholar.google.com/scholar?q=The+effect+of+cellphone+position+on+driving+and+gaze+behaviour",
-    "summary": "Using a driving simulator, this research found that mounting a cellphone at eye level minimises the duration and frequency of distracting glances. This has significant implications for road safety and the design of hands-free mobile mounts.",
+    "summary": "Using a virtual reality driving simulator with integrated eye tracking, this study compared driving performance and gaze behaviour with a cellphone positioned on the windscreen versus in the lap. Drivers looked at the phone more frequently when mounted on the windscreen and drove more cautiously—checking the speedometer more often and delaying phone glances—when it was in their lap, although any phone presence reduced time spent looking at the road ahead.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Public Health & Equity",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "driving",
       "cellphone",
@@ -852,7 +1012,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "27",
-    "doi": "10.53761/1.18.8.12",
     "title": "The mental wellbeing of optometry and pharmacy students in New Zealand during COVID-19",
     "authors": [
       "Philip RK Turnbull",
@@ -863,9 +1022,14 @@ export const publications: Publication[] = [
     "journal": "Journal of University Teaching and Learning Practice",
     "volume": "18(8)",
     "pages": "1-15",
+    "doi": "10.53761/1.18.8.12",
     "url": "https://scholar.google.com/scholar?q=The+mental+wellbeing+of+optometry+and+pharmacy+students+in+New+Zealand+during+COVID-19",
-    "summary": "This study identified significant levels of stress and anxiety among clinical students during pandemic-induced learning shifts. It recommends increased support mechanisms to preserve the mental health of the future healthcare workforce.",
+    "summary": "Surveying University of Auckland optometry and pharmacy undergraduates in 2019 and 2020, this study found high baseline rates of anxiety and depression driven primarily by academic stress. Notably, student anxiety decreased following the 2020 COVID-19 lockdown, suggesting that temporary relief from clinical demands and flexible online teaching and assessment approaches can help reduce student distress.",
     "type": "journal",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "mental wellbeing",
       "COVID-19",
@@ -876,17 +1040,19 @@ export const publications: Publication[] = [
   },
   {
     "id": "28",
-    "doi": "10.1111/cxo.13089",
-    "volume": "104",
-    "pages": "425-427",
     "title": "A hard pill to swallow: oral medication prescribing rights for optometrists",
     "authors": [
-      "Philip Turnbull"
+      "Rhiannon Bowman"
     ],
     "year": 2021,
-    "url": "https://scholar.google.com/scholar?q=A+hard+pill+to+swallow%3A+oral+medication+prescribing+rights+for+optometrists",
-    "summary": "This perspective piece discusses the hurdles to achieving expanded prescribing authority for the optometric profession. It advocates for a data-driven approach to demonstrate the public health benefits of full-scope optometry.",
-    "type": "journal",
+    "journal": "Insight News",
+    "url": "https://www.insightnews.com.au/a-hard-pill-to-swallow-oral-medication-prescribing-rights-for-optometrists/",
+    "summary": "Featured in Insight News (by Rhiannon Bowman), this industry article examines the debate over expanding oral medication prescribing rights for optometrists in Australia and New Zealand, drawing on Turnbull and Craig's national New Zealand prescribing data.",
+    "type": "media",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "optometry",
       "prescribing rights",
@@ -907,9 +1073,15 @@ export const publications: Publication[] = [
     "journal": "Ophthalmic and Physiological Optics",
     "volume": "40(1)",
     "pages": "24-34",
+    "doi": "10.1111/opo.12656",
     "url": "https://scholar.google.com/scholar?q=Global%E2%80%90flash+mfERG+responses+to+local+differences+in+spherical+and+astigmatic+defocus+across+the+human+retina",
-    "summary": "This research mapped how the retina responds to spatially varying defocus, finding high sensitivity to the sign of blur. These results are foundational for refining the optical designs used in myopia-control contact lenses.",
+    "summary": "This study mapped human global-flash multifocal ERG responses to spatially varying optical blur across the retina, demonstrating clear sign-dependent sensitivity to local spherical defocus (larger amplitudes with hyperopic defocus) but no measurable effect of astigmatic defocus or latency changes. These findings help refine optical designs for myopia-control lenses.",
     "type": "journal",
+    "themes": [
+      "Contact Lenses & Myopia Control",
+      "Myopia & Refractive Error",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "mfERG",
       "defocus",
@@ -920,7 +1092,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "30",
-    "doi": "10.1167/tvst.9.3.25",
     "title": "The effect of simulated visual field loss on optokinetic nystagmus",
     "authors": [
       "Soheil M Doustkouhi",
@@ -931,9 +1102,16 @@ export const publications: Publication[] = [
     "journal": "Translational Vision Science & Technology",
     "volume": "9(3)",
     "pages": "25-25",
+    "doi": "10.1167/tvst.9.3.25",
     "url": "https://scholar.google.com/scholar?q=The+effect+of+simulated+visual+field+loss+on+optokinetic+nystagmus",
     "summary": "This study demonstrated that peripheral vision loss significantly impairs the OKN response, establishing OKN as a potential objective screen for visual field defects. It provides a physiological basis for using involuntary eye movements to monitor progressive vision loss.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics",
+      "Retina, Choroid & Electrophysiology",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "optokinetic nystagmus",
       "visual field loss",
@@ -944,7 +1122,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "31",
-    "doi": "10.1038/s41598-020-75342-9",
     "title": "Additive effect of atropine eye drops and short-term retinal defocus on choroidal thickness in children with myopia",
     "authors": [
       "Samuel T-H Chiang",
@@ -955,9 +1132,16 @@ export const publications: Publication[] = [
     "journal": "Scientific reports",
     "volume": "10(1)",
     "pages": "18310",
+    "doi": "10.1038/s41598-020-75342-9",
     "url": "https://scholar.google.com/scholar?q=Additive+effect+of+atropine+eye+drops+and+short-term+retinal+defocus+on+choroidal+thickness+in+children+with+myopia",
-    "summary": "This study proved that pharmacological and optical myopia treatments have a cumulative effect on choroidal thickening. This provides a biological rationale for using combination therapies to achieve maximum myopia control efficacy.",
+    "summary": "In 20 myopic children followed over six months, daily 0.3% atropine thickened the choroid (+21 µm), short-term myopic defocus produced an additive further thickening (+13 µm), and atropine abolished choroidal thinning induced by hyperopic defocus. These findings provide a physiological rationale for combining pharmacological and optical myopia-control therapies.",
     "type": "journal",
+    "themes": [
+      "Contact Lenses & Myopia Control",
+      "Myopia & Refractive Error",
+      "Ocular Imaging & Diagnostics",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "myopia",
       "atropine",
@@ -968,7 +1152,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "32",
-    "doi": "10.1038/s41598-020-76865-x",
     "title": "The effect of refractive error on optokinetic nystagmus",
     "authors": [
       "Soheil M Doustkouhi",
@@ -979,9 +1162,17 @@ export const publications: Publication[] = [
     "journal": "Scientific Reports",
     "volume": "10(1)",
     "pages": "20062",
+    "doi": "10.1038/s41598-020-76865-x",
     "url": "https://scholar.google.com/scholar?q=The+effect+of+refractive+error+on+optokinetic+nystagmus",
     "summary": "This research showed that uncorrected refractive errors significantly degrade the precision of the OKN response. It highlights OKN analysis as a viable objective measure of visual clarity for paediatric or non-verbal populations.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Myopia & Refractive Error",
+      "Ocular Imaging & Diagnostics",
+      "Public Health & Equity",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "optokinetic nystagmus",
       "refractive error",
@@ -992,7 +1183,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "33",
-    "doi": "10.1002/jmri.26323",
     "title": "Repeatability of arterial spin labeling MRI in measuring blood perfusion in the human eye",
     "authors": [
       "Safal Khanal",
@@ -1004,9 +1194,15 @@ export const publications: Publication[] = [
     "journal": "Journal of Magnetic Resonance Imaging",
     "volume": "49(4)",
     "pages": "966-974",
+    "doi": "10.1002/jmri.26323",
     "url": "https://scholar.google.com/scholar?q=Repeatability+of+arterial+spin+labeling+MRI+in+measuring+blood+perfusion+in+the+human+eye",
     "summary": "This study validated ASL-MRI as a consistent, non-invasive method for quantifying choroidal blood flow in humans. It enables the use of functional MRI in longitudinal studies of ocular health and refractive development.",
     "type": "journal",
+    "themes": [
+      "Myopia & Refractive Error",
+      "Ocular Imaging & Diagnostics",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "Arterial Spin Labeling",
       "MRI",
@@ -1017,7 +1213,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "34",
-    "doi": "10.1167/iovs.18-24600",
     "title": "The effect of atropine on human global flash mfERG responses to retinal defocus",
     "authors": [
       "Safal Khanal",
@@ -1029,9 +1224,15 @@ export const publications: Publication[] = [
     "journal": "Investigative ophthalmology & visual science",
     "volume": "60(1)",
     "pages": "218-225",
+    "doi": "10.1167/iovs.18-24600",
     "url": "https://scholar.google.com/scholar?q=The+effect+of+atropine+on+human+global+flash+mfERG+responses+to+retinal+defocus",
-    "summary": "This study found that low-dose atropine alters the retina's electrical response to blurred images, independent of accommodation. It suggests that atropine's protective effect against myopia may involve direct modulation of retinal signalling.",
+    "summary": "In 19 young adults, topical 0.1% atropine had no effect on central (0°–6°) retinal responses but increased peripheral (6°–24°) inner-retinal (induced component) global-flash mfERG amplitudes by 15.5% specifically under myopic defocus. This supports a direct, sign-dependent retinal mechanism for atropine's anti-myopia effect independent of accommodation.",
     "type": "journal",
+    "themes": [
+      "Contact Lenses & Myopia Control",
+      "Myopia & Refractive Error",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "atropine",
       "mfERG",
@@ -1042,7 +1243,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "35",
-    "doi": "10.1016/j.clae.2019.07.008",
     "title": "Randomised trial of the clinical utility of an eyelid massage device for the management of meibomian gland dysfunction",
     "authors": [
       "Michael TM Wang",
@@ -1055,9 +1255,15 @@ export const publications: Publication[] = [
     "journal": "Contact Lens and Anterior Eye",
     "volume": "42(6)",
     "pages": "620-624",
+    "doi": "10.1016/j.clae.2019.07.008",
     "url": "https://scholar.google.com/scholar?q=Randomised+trial+of+the+clinical+utility+of+an+eyelid+massage+device+for+the+management+of+meibomian+gland+dysfunction",
-    "summary": "This trial demonstrated that automated eyelid massage provides significant symptomatic relief and improves tear film stability in MGD patients. It identifies mechanical expression as a highly effective home-based adjunct therapy for dry eye.",
+    "summary": "This randomised trial evaluated a handheld silicone eyelid massage device (EyePeace) as an adjunct to warm compress therapy for MGD over two weeks compared with conventional manual lid massage. While device massage produced a marginally greater improvement in lipid layer grade (<1 grade), the difference was not clinically significant and no cumulative or between-group differences in tear film stability were observed.",
     "type": "journal",
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Optometry Practice & Workforce",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "Meibomian Gland Dysfunction",
       "MGD",
@@ -1067,109 +1273,7 @@ export const publications: Publication[] = [
     ]
   },
   {
-    "id": "36",
-    "title": "Blood perfusion MRI responses of the human choroid to myopic retinal defocus",
-    "authors": [
-      "Safal Khanal",
-      "Philip RK Turnbull",
-      "Ehsan Vaghefi",
-      "John Phillips"
-    ],
-    "year": 2019,
-    "journal": "Investigative Ophthalmology & Visual Science",
-    "volume": "60(9)",
-    "pages": "4342-4342",
-    "url": "https://scholar.google.com/scholar?q=Blood+perfusion+MRI+responses+of+the+human+choroid+to+myopic+retinal+defocus",
-    "summary": "This research was the first to show that myopic defocus causes a rapid increase in choroidal blood flow measurable via MRI. It provides a vascular mechanism for how the eye detects and responds to optical blur signals.",
-    "type": "journal",
-    "keywords": [
-      "choroid",
-      "blood perfusion",
-      "MRI",
-      "myopia",
-      "retinal defocus"
-    ]
-  },
-  {
-    "id": "37",
-    "title": "Automated assessment of ocular deviations using a consumer-grade eye tracker and 3D display",
-    "authors": [
-      "Tina Yitian Gao",
-      "Lisa Marie Hamm",
-      "Joanna Black",
-      "Philip RK Turnbull",
-      "Peter Bex",
-      "Shuan Dai",
-      "Steven C Dakin"
-    ],
-    "year": 2019,
-    "journal": "Investigative Ophthalmology & Visual Science",
-    "volume": "60(9)",
-    "pages": "4429-4429",
-    "url": "https://scholar.google.com/scholar?q=Automated+assessment+of+ocular+deviations+using+a+consumer-grade+eye+tracker+and+3D+display",
-    "summary": "This study proved that 3D screens combined with eye tracking can accurately and objectively measure strabismic deviations. It offers a standardised, automated alternative to traditional clinical cover tests.",
-    "type": "journal",
-    "keywords": [
-      "eye tracker",
-      "ocular deviation",
-      "strabismus",
-      "3D display",
-      "automated assessment"
-    ]
-  },
-  {
-    "id": "38",
-    "title": "Measuring visual field loss in glaucoma using involuntary eye movements",
-    "authors": [
-      "Steven C Dakin",
-      "Soheil Mohammadpour Doustkouhi",
-      "Hannah Kersten",
-      "Philip RK Turnbull",
-      "Jinny Yoon",
-      "Helen Danesh-Meyer"
-    ],
-    "year": 2019,
-    "journal": "Investigative Ophthalmology & Visual Science",
-    "volume": "60(9)",
-    "pages": "2468-2468",
-    "url": "https://scholar.google.com/scholar?q=Measuring+visual+field+loss+in+glaucoma+using+involuntary+eye+movements",
-    "summary": "This research identified distinct OKN patterns in glaucoma patients, allowing for the objective assessment of visual field deficits. It serves as a proof-of-concept for using involuntary eye movements to monitor glaucomatous progression.",
-    "type": "journal",
-    "keywords": [
-      "glaucoma",
-      "visual field",
-      "eye movements",
-      "vision loss",
-      "ophthalmology"
-    ]
-  },
-  {
-    "id": "39",
-    "doi": "10.1038/s41598-020-76865-x",
-    "title": "Effect of refractive error on optokinetic nystagmus",
-    "authors": [
-      "Soheil Mohammadpour-Doustkouhi",
-      "Philip RK Turnbull",
-      "Steven C Dakin"
-    ],
-    "year": 2019,
-    "journal": "Investigative Ophthalmology & Visual Science",
-    "volume": "60(9)",
-    "pages": "1816-1816",
-    "url": "https://scholar.google.com/scholar?q=Effect+of+refractive+error+on+optokinetic+nystagmus",
-    "summary": "This study established that the OKN response is highly sensitive to the magnitude of refractive blur. It reinforces the link between sensory input quality and motor output precision in the visual system.",
-    "type": "journal",
-    "keywords": [
-      "optokinetic nystagmus",
-      "OKN",
-      "refractive error",
-      "visual-motor control",
-      "eye movements"
-    ]
-  },
-  {
     "id": "40",
-    "doi": "10.1016/j.clae.2019.08.003",
     "title": "Effect of virtual reality headset wear on the tear film: A randomised crossover study",
     "authors": [
       "Philip RK Turnbull",
@@ -1182,9 +1286,15 @@ export const publications: Publication[] = [
     "journal": "Contact Lens and Anterior Eye",
     "volume": "42(6)",
     "pages": "640-645",
+    "doi": "10.1016/j.clae.2019.08.003",
     "url": "https://scholar.google.com/scholar?q=Effect+of+virtual+reality+headset+wear+on+the+tear+film%3A+A+randomised+crossover+study",
-    "summary": "This trial found that VR headset use induces significant tear film evaporation and dry eye symptoms. It identifies VR technology as a modern risk factor for ocular surface discomfort that requires clinical management.",
+    "summary": "In this randomised crossover trial of 20 computer operators, 40 minutes of virtual reality headset wear modestly warmed the eyelids and cornea and produced clinically significant improvements in tear film lipid layer grade and non-invasive tear breakup time compared with a conventional desktop display. The findings suggest enclosed VR headsets may offer short-term tear film benefits rather than worsening dry eye.",
     "type": "journal",
+    "themes": [
+      "Ocular Imaging & Diagnostics",
+      "Ocular Surface & Dry Eye",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "virtual reality",
       "tear film",
@@ -1194,29 +1304,7 @@ export const publications: Publication[] = [
     ]
   },
   {
-    "id": "41",
-    "title": "Blood perfusion MRI response of the human choroid to myopic retinal image defocus",
-    "authors": [
-      "Safal Khanal",
-      "Philip Turnbull",
-      "Seyed Vaghefi Rezaei",
-      "John Phillips"
-    ],
-    "year": 2019,
-    "url": "https://scholar.google.com/scholar?q=Blood+perfusion+MRI+response+of+the+human+choroid+to+myopic+retinal+image+defocus",
-    "summary": "A foundational study characterising the spatial vascular response of the choroid to optical signals using MRI.",
-    "type": "journal",
-    "keywords": [
-      "choroid",
-      "blood perfusion MRI",
-      "myopia",
-      "retinal defocus",
-      "eye"
-    ]
-  },
-  {
     "id": "42",
-    "doi": "10.1016/j.clae.2017.09.004",
     "title": "Comparison of treatment effect across varying severities of meibomian gland dropout",
     "authors": [
       "Philip RK Turnbull",
@@ -1227,9 +1315,15 @@ export const publications: Publication[] = [
     "journal": "Contact Lens and Anterior Eye",
     "volume": "41(1)",
     "pages": "88-92",
+    "doi": "10.1016/j.clae.2017.09.004",
     "url": "https://scholar.google.com/scholar?q=Comparison+of+treatment+effect+across+varying+severities+of+meibomian+gland+dropout",
-    "summary": "This study found that patients with extensive meibomian gland loss respond less effectively to treatments. It underscores the importance of early diagnosis and intervention in dry eye disease to preserve gland function.",
+    "summary": "This randomised study of 81 participants compared a latent heat device, liposomal spray, and heated warm compress across varying severities of meibomian gland dropout. All three treatments improved non-invasive tear breakup time and lipid layer grade regardless of symptom severity or extent of gland loss, supporting active treatment even in pronounced MGD.",
     "type": "journal",
+    "themes": [
+      "Ocular Imaging & Diagnostics",
+      "Ocular Surface & Dry Eye",
+      "Optometry Practice & Workforce"
+    ],
     "keywords": [
       "meibomian gland dysfunction",
       "MGD",
@@ -1240,7 +1334,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "43",
-    "doi": "10.1016/j.clae.2018.06.006",
     "title": "Comparing the in vitro effects of MGO™ Manuka honey and tea tree oil on ocular Demodex viability",
     "authors": [
       "Katie Frame",
@@ -1254,62 +1347,19 @@ export const publications: Publication[] = [
     "journal": "Contact Lens and Anterior Eye",
     "volume": "41(6)",
     "pages": "527-530",
+    "doi": "10.1016/j.clae.2018.06.006",
     "url": "https://scholar.google.com/scholar?q=Comparing+the+in+vitro+effects+of+MGO%E2%84%A2+Manuka+honey+and+tea+tree+oil+on+ocular+Demodex+viability",
-    "summary": "This study proved that Manuka honey and tea tree oil significantly reduce the viability of Demodex mites in eyelashes. It provides a rationale for using natural antimicrobial agents in the management of blepharitis.",
+    "summary": "This in vitro viability study compared MGO™ Manuka honey, cyclodextrin-complexed Manuka honey, and tea tree oil against ocular Demodex mites. Uncomplexed Manuka honey did not significantly reduce Demodex survival, whereas cyclodextrin-complexed Manuka honey reduced mite viability comparably to 50% tea tree oil, supporting targeted natural formulations for Demodex blepharitis.",
     "type": "journal",
+    "themes": [
+      "Ocular Surface & Dry Eye"
+    ],
     "keywords": [
       "Demodex",
       "Manuka honey",
       "Tea tree oil",
       "ocular surface",
       "in vitro"
-    ]
-  },
-  {
-    "id": "44",
-    "doi": "10.1002/jmri.26323",
-    "volume": "49",
-    "pages": "966-974",
-    "title": "Repeatability of Arterial Spin Labeling MRI in Measuring Blood Perfusion in the Human Eye",
-    "authors": [
-      "OD Safal Khanal",
-      "Philip RK Turnbull",
-      "Ehsan Vaghefi"
-    ],
-    "year": 2018,
-    "url": "https://scholar.google.com/scholar?q=Repeatability+of+Arterial+Spin+Labeling+MRI+in+Measuring+Blood+Perfusion+in+the+Human+Eye",
-    "summary": "A methodological study confirming that ASL-MRI provides repeatable measurements of ocular blood flow across multiple sessions.",
-    "type": "journal",
-    "keywords": [
-      "Arterial Spin Labeling",
-      "MRI",
-      "Blood Perfusion",
-      "Eye",
-      "Repeatability"
-    ]
-  },
-  {
-    "id": "45",
-    "doi": "10.1167/iovs.18-24600",
-    "volume": "60",
-    "pages": "218",
-    "title": "Effect of atropine on multifocal electroretinogram responses to defocus",
-    "authors": [
-      "Safal Khanal",
-      "Philip Turnbull",
-      "N Lee",
-      "John Phillips"
-    ],
-    "year": 2018,
-    "url": "https://scholar.google.com/scholar?q=Effect+of+atropine+on+multifocal+electroretinogram+responses+to+defocus",
-    "summary": "This research demonstrated that atropine modulates the retinal response to blur, providing clues to its myopia-control mechanism.",
-    "type": "journal",
-    "keywords": [
-      "atropine",
-      "multifocal electroretinogram",
-      "mfERG",
-      "defocus",
-      "accommodation"
     ]
   },
   {
@@ -1324,6 +1374,12 @@ export const publications: Publication[] = [
     "url": "https://mivision.com.au/2017/11/atropine-efficacy-possible-mechanisms-for-myopia-control/",
     "summary": "This article reviews evidence available in 2017 on atropine for myopia control, including concentration-dependent side effects and potential benefits of combining atropine with optical treatments. It discusses proposed retinal mechanisms while highlighting uncertainty about how atropine slows eye growth.",
     "type": "journal",
+    "themes": [
+      "Contact Lenses & Myopia Control",
+      "Myopia & Refractive Error",
+      "Optometry Practice & Workforce",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "myopia",
       "myopia control",
@@ -1343,6 +1399,10 @@ export const publications: Publication[] = [
     "year": 2017,
     "summary": "This work considers short-sightedness within the broader study of vision and eye development.",
     "type": "journal",
+    "themes": [
+      "Myopia & Refractive Error",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "myopia",
       "vision",
@@ -1351,7 +1411,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "46",
-    "doi": "10.1111/ceo.12810",
     "title": "Ocular surface microbiome in meibomian gland dysfunction",
     "authors": [
       "Grant A Watters",
@@ -1364,9 +1423,14 @@ export const publications: Publication[] = [
     "journal": "Clinical & Experimental Ophthalmology",
     "volume": "45(2)",
     "pages": "105-111",
+    "doi": "10.1111/ceo.12810",
     "url": "https://scholar.google.com/scholar?q=Ocular+surface+microbiome+in+meibomian+gland+dysfunction",
-    "summary": "This study identified significant shifts in the ocular microbial communities of patients with MGD. It suggests that microbial dysbiosis may play a role in the pathogenesis of chronic ocular surface inflammation.",
+    "summary": "This cross-sectional study of 157 Auckland residents characterised the lid-margin bacterial microbiome across normal, mild, and moderate-to-severe MGD. Cultured bacterial species in MGD closely matched those of healthy controls, with modest differences relative to overseas cohorts supporting climatic and geographic variation in the ocular surface microbiome.",
     "type": "journal",
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Public Health & Equity"
+    ],
     "keywords": [
       "meibomian gland dysfunction",
       "ocular surface microbiome",
@@ -1377,7 +1441,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "47",
-    "doi": "10.1167/iovs.16-20785",
     "title": "Origins of Pupillary Hippus in the Autonomic Nervous System",
     "authors": [
       "Philip RK Turnbull",
@@ -1389,9 +1452,15 @@ export const publications: Publication[] = [
     "journal": "Investigative Ophthalmology & Visual Science",
     "volume": "58(1)",
     "pages": "197-203",
+    "doi": "10.1167/iovs.16-20785",
     "url": "https://scholar.google.com/scholar?q=Origins+of+Pupillary+Hippus+in+the+Autonomic+Nervous+System",
     "summary": "This research established that rhythmic pupil oscillations (hippus) are primarily driven by the parasympathetic nervous system. It identifies pupil dynamics as a potential biomarker for neurological and autonomic health.",
     "type": "journal",
+    "themes": [
+      "Brain Injury & Neurology",
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics"
+    ],
     "keywords": [
       "Pupillary Hippus",
       "Autonomic Nervous System",
@@ -1402,7 +1471,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "48",
-    "doi": "10.1038/s41598-017-16320-6",
     "title": "Ocular effects of virtual reality headset wear in young adults",
     "authors": [
       "Philip RK Turnbull",
@@ -1412,9 +1480,17 @@ export const publications: Publication[] = [
     "journal": "Scientific reports",
     "volume": "7(1)",
     "pages": "16172",
+    "doi": "10.1038/s41598-017-16320-6",
     "url": "https://scholar.google.com/scholar?q=Ocular+effects+of+virtual+reality+headset+wear+in+young+adults",
-    "summary": "This study found that VR wear induces transient choroidal thickening and a shift in the near point of convergence. It highlights the unique physiological demands placed on the eyes by immersive digital environments.",
+    "summary": "Comparing 40-minute indoor and outdoor exposures in real and virtual environments, this study found no short-term adverse effects of VR headset wear on binocular posture, accommodation, gaze stability, or stereopsis. VR use induced transient choroidal thickening (~10 µm), suggesting that despite close screen distances, VR headsets may not act as a myopiagenic stimulus.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Myopia & Refractive Error",
+      "Ocular Imaging & Diagnostics",
+      "Retina, Choroid & Electrophysiology",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "Virtual Reality",
       "Ocular Effects",
@@ -1433,9 +1509,15 @@ export const publications: Publication[] = [
       "John Phillips"
     ],
     "year": 2017,
-    "url": "https://scholar.google.com/scholar?q=Myopia+control+with+soft+contact+lenses",
-    "summary": "A comprehensive review of the clinical efficacy of multifocal and orthokeratology lenses in slowing paediatric myopia.",
+    "journal": "mivision",
+    "url": "https://www.mieducation.com/pages/myopia-control-with-soft-contact-lenses",
+    "summary": "This mivision clinical education article reviews soft contact lens strategies for paediatric myopia control, examining peripheral retinal defocus mechanisms, dual-focus and multifocal lens designs, pupil-size considerations, and visual performance alongside orthokeratology and atropine.",
     "type": "journal",
+    "themes": [
+      "Contact Lenses & Myopia Control",
+      "Myopia & Refractive Error",
+      "Optometry Practice & Workforce"
+    ],
     "keywords": [
       "myopia",
       "soft contact lenses",
@@ -1454,6 +1536,11 @@ export const publications: Publication[] = [
     "url": "https://scholar.google.com/scholar?q=Vision+in+virtual+reality",
     "summary": "A theoretical exploration of the intersection between VR hardware and human visual perception, focusing on the accommodative-convergence mismatch.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Myopia & Refractive Error",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "virtual reality",
       "vision",
@@ -1463,94 +1550,7 @@ export const publications: Publication[] = [
     ]
   },
   {
-    "id": "51",
-    "doi": "10.1117/12.2653942.6323170571112",
-    "title": "Intra-and inter-sessional reproducibility of blood perfusion MRI measures in the human choroid",
-    "authors": [
-      "Safal Khanal",
-      "Philip Turnbull",
-      "Ehsan Vaghefi",
-      "John Phillips"
-    ],
-    "year": 2017,
-    "url": "https://scholar.google.com/scholar?q=Intra-and+inter-sessional+reproducibility+of+blood+perfusion+MRI+measures+in+the+human+choroid",
-    "summary": "This study confirmed that MRI can reliably measure choroidal blood flow, enabling its use in functional vision research.",
-    "type": "journal",
-    "keywords": [
-      "choroid",
-      "MRI",
-      "blood perfusion",
-      "reproducibility",
-      "intra-sessional",
-      "inter-sessional"
-    ]
-  },
-  {
-    "id": "52",
-    "doi": "10.1038/s41598-017-16320-6",
-    "volume": "7",
-    "title": "Virtual reality and the eyes",
-    "authors": [
-      "Philip Turnbull",
-      "John Phillips"
-    ],
-    "year": 2017,
-    "url": "https://scholar.google.com/scholar?q=Virtual+reality+and+the+eyes",
-    "summary": "A clinical perspective on the impact of VR on vision, focusing on short-term ocular comfort and binocular stability.",
-    "type": "journal",
-    "keywords": [
-      "virtual reality",
-      "eyes",
-      "vision",
-      "VR",
-      "ophthalmology"
-    ]
-  },
-  {
-    "id": "53",
-    "doi": "10.3389/fmed.2021.802706",
-    "volume": "8",
-    "title": "The relationship between peripheral refraction and retinal electrophysiology",
-    "authors": [
-      "Lucy Goodman",
-      "Philip Turnbull",
-      "John Phillips"
-    ],
-    "year": 2017,
-    "url": "https://scholar.google.com/scholar?q=The+relationship+between+peripheral+refraction+and+retinal+electrophysiology",
-    "summary": "This research explored how refractive errors in the eye's periphery correlate with retinal electrical activity patterns.",
-    "type": "journal",
-    "keywords": [
-      "peripheral refraction",
-      "retinal electrophysiology",
-      "refractive error",
-      "retina",
-      "eye"
-    ]
-  },
-  {
-    "id": "54",
-    "title": "Depth from defocus: plasticity in the New Zealand jumping spider eye?",
-    "authors": [
-      "Aimee Aitken",
-      "John Phillips",
-      "Philip Turnbull"
-    ],
-    "year": 2017,
-    "url": "https://scholar.google.com/scholar?q=Depth+from+defocus%3A+plasticity+in+the+New+Zealand+jumping+spider+eye%3F",
-    "summary": "This comparative study explored how jumping spiders use their specialised multi-layered retinas to perceive depth through defocus signals.",
-    "type": "journal",
-    "keywords": [
-      "depth from defocus",
-      "jumping spider",
-      "spider vision",
-      "New Zealand",
-      "eye plasticity"
-    ]
-  },
-  {
     "id": "55",
-    "doi": "10.1038/srep34514",
     "title": "Similar contrast sensitivity functions measured using psychophysics and optokinetic nystagmus",
     "authors": [
       "Steven C Dakin",
@@ -1560,9 +1560,16 @@ export const publications: Publication[] = [
     "journal": "Scientific reports",
     "volume": "6(1)",
     "pages": "34514",
+    "doi": "10.1038/srep34514",
     "url": "https://scholar.google.com/scholar?q=Similar+contrast+sensitivity+functions+measured+using+psychophysics+and+optokinetic+nystagmus",
     "summary": "This study proved that involuntary OKN responses can accurately measure contrast sensitivity. It provides a pathway for objective vision testing in populations that cannot provide verbal feedback.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics",
+      "Public Health & Equity",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "contrast sensitivity",
       "psychophysics",
@@ -1573,7 +1580,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "56",
-    "doi": "10.1167/16.12.1331",
     "title": "Similar estimates of contrast sensitivity and acuity from psychophysics and automated analysis of optokinetic nystagmus",
     "authors": [
       "Steven Dakin",
@@ -1583,9 +1589,15 @@ export const publications: Publication[] = [
     "journal": "Journal of Vision",
     "volume": "16(12)",
     "pages": "1331-1331",
+    "doi": "10.1167/16.12.1331",
     "url": "https://scholar.google.com/scholar?q=Similar+estimates+of+contrast+sensitivity+and+acuity+from+psychophysics+and+automated+analysis+of+optokinetic+nystagmus",
     "summary": "This study validated an automated pipeline for measuring visual acuity using involuntary eye movements.",
     "type": "journal",
+    "themes": [
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "contrast sensitivity",
       "visual acuity",
@@ -1596,7 +1608,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "57",
-    "doi": "10.1097/opx.0000000000000957",
     "title": "Contact lens methods for clinical myopia control",
     "authors": [
       "Philip Raey Kidd Turnbull",
@@ -1607,9 +1618,15 @@ export const publications: Publication[] = [
     "journal": "Optometry and Vision Science",
     "volume": "93(9)",
     "pages": "1120-1126",
+    "doi": "10.1097/opx.0000000000000957",
     "url": "https://scholar.google.com/scholar?q=Contact+lens+methods+for+clinical+myopia+control",
-    "summary": "A review of the optical designs and treatment protocols used for myopia management in clinical settings.",
+    "summary": "This real-world clinical case series evaluated 110 patients attending the University of Auckland Myopia Control Clinic between 2010 and 2014. Both orthokeratology and dual-focus soft contact lenses significantly reduced annualised myopia progression (from roughly -1.16 D/yr to -0.10 D/yr) with comparable efficacy and low adverse event rates, supporting active clinical myopia management.",
     "type": "journal",
+    "themes": [
+      "Contact Lenses & Myopia Control",
+      "Myopia & Refractive Error",
+      "Optometry Practice & Workforce"
+    ],
     "keywords": [
       "myopia control",
       "contact lenses",
@@ -1626,8 +1643,11 @@ export const publications: Publication[] = [
     ],
     "year": 2016,
     "url": "https://scholar.google.com/scholar?q=Face+fashion+market+hots+up+with+arrival+of+new+optical+chain+from+Australia",
-    "summary": "A market analysis of the evolving optical retail landscape in New Zealand.",
-    "type": "journal",
+    "summary": "Media commentary examining competitive shifts in New Zealand's optical retail landscape following the arrival of a new Australian optical chain.",
+    "type": "media",
+    "themes": [
+      "Optometry Practice & Workforce"
+    ],
     "keywords": [
       "face fashion",
       "optical chain",
@@ -1638,7 +1658,6 @@ export const publications: Publication[] = [
   },
   {
     "id": "59",
-    "doi": "10.1167/iovs.14-15764",
     "title": "Prospective Trial of Intense Pulsed Light for the Treatment of Meibomian Gland Dysfunction",
     "authors": [
       "Jennifer P Craig",
@@ -1649,43 +1668,25 @@ export const publications: Publication[] = [
     "journal": "Investigative ophthalmology & visual science",
     "volume": "56(3)",
     "pages": "1965-1970",
+    "doi": "10.1167/iovs.14-15764",
     "url": "https://scholar.google.com/scholar?q=Prospective+Trial+of+Intense+Pulsed+Light+for+the+Treatment+of+Meibomian+Gland+Dysfunction",
-    "summary": "This landmark study provided high-level evidence for the efficacy of IPL in improving tear film quality and gland expressibility.",
+    "summary": "This prospective, double-masked, placebo-controlled, paired-eye trial of 28 participants with MGD evaluated three periocular intense pulsed light (IPL) sessions over 45 days. Treated eyes showed significant improvements in tear film lipid layer grade (82% improving by at least one grade), non-invasive tear breakup time, and dry eye symptom scores compared with placebo control eyes.",
     "type": "journal",
-    "keywords": [
-      "Intense Pulsed Light",
-      "Meibomian Gland Dysfunction",
-      "IPL",
-      "MGD",
-      "Dry Eye"
-    ]
-  },
-  {
-    "id": "60",
-    "title": "Cumulative effect of Intense Pulsed Light (IPL) therapy for Meibomian Gland Dysfunction (MGD) confirmed in prospective, double-masked, placebo-controlled trial",
-    "authors": [
-      "Jennifer P Craig",
-      "Yen-Heng Chen",
-      "Philip RK Turnbull"
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Optometry Practice & Workforce",
+      "Vision Technology, VR & AI"
     ],
-    "year": 2015,
-    "journal": "Investigative Ophthalmology & Visual Science",
-    "volume": "56(7)",
-    "pages": "6194-6194",
-    "url": "https://scholar.google.com/scholar?q=Cumulative+effect+of+Intense+Pulsed+Light+%28IPL%29+therapy+for+Meibomian+Gland+Dysfunction+%28MGD%29+confirmed+in+prospective%2C+double-masked%2C+placebo-controlled+trial",
-    "summary": "This trial confirmed that multiple IPL treatments provide significantly better outcomes than single sessions.",
-    "type": "journal",
     "keywords": [
       "Intense Pulsed Light",
-      "IPL",
       "Meibomian Gland Dysfunction",
+      "IPL",
       "MGD",
       "Dry Eye"
     ]
   },
   {
     "id": "61",
-    "doi": "10.1016/j.cub.2015.07.073",
     "title": "Visually guided eye growth in the squid",
     "authors": [
       "Philip RK Turnbull",
@@ -1696,9 +1697,14 @@ export const publications: Publication[] = [
     "journal": "Current Biology",
     "volume": "25(18)",
     "pages": "R791-R792",
+    "doi": "10.1016/j.cub.2015.07.073",
     "url": "https://scholar.google.com/scholar?q=Visually+guided+eye+growth+in+the+squid",
-    "summary": "This study proved that squid eyes adjust their growth in response to visual blur, demonstrating emmetropisation is a fundamental biological process.",
+    "summary": "Exploiting longitudinal chromatic aberration by rearing squid in orange versus blue light, this study showed that eyes grew longer and more myopic in orange light and reversed within days when illumination was switched. Demonstrating visually guided emmetropisation in an invertebrate with a photoreceptor-only retina reveals that optical feedback control of eye growth does not require complex vertebrate retinal circuitry.",
     "type": "journal",
+    "themes": [
+      "Myopia & Refractive Error",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "squid",
       "eye growth",
@@ -1708,28 +1714,7 @@ export const publications: Publication[] = [
     ]
   },
   {
-    "id": "62",
-    "title": "Retrospective case-series of a myopia control clinic",
-    "authors": [
-      "Philip Turnbull",
-      "John Phillips"
-    ],
-    "year": 2015,
-    "url": "https://scholar.google.com/scholar?q=Retrospective+case-series+of+a+myopia+control+clinic",
-    "summary": "This analysis demonstrated the real-world success of multifocal lenses in slowing myopia progression in a clinical population.",
-    "type": "journal",
-    "keywords": [
-      "myopia control",
-      "case-series",
-      "retrospective study",
-      "clinical study",
-      "eye care"
-    ]
-  },
-  {
     "id": "63",
-    "doi": "10.1111/j.1755-3768.2014.4452.x",
-    "pages": "0-0",
     "title": "Prospective evaluation of intense pulsed light (IPL) therapy for meibomian gland dysfunction (MGD)",
     "authors": [
       "JP Craig",
@@ -1739,38 +1724,20 @@ export const publications: Publication[] = [
     "year": 2014,
     "journal": "Acta Ophthalmologica",
     "volume": "92",
+    "doi": "10.1111/j.1755-3768.2014.4452.x",
     "url": "https://scholar.google.com/scholar?q=Prospective+evaluation+of+intense+pulsed+light+%28IPL%29+therapy+for+meibomian+gland+dysfunction+%28MGD%29",
     "summary": "Early clinical data supporting the use of IPL for treating evaporative dry eye.",
     "type": "journal",
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Vision Technology, VR & AI"
+    ],
     "keywords": [
       "Intense Pulsed Light",
       "IPL",
       "Meibomian Gland Dysfunction",
       "MGD",
       "Dry Eye"
-    ]
-  },
-  {
-    "id": "64",
-    "title": "5. PLACEBO-CONTROLLED TRIAL OF INTENSE PULSED LIGHT (IPL) THERAPY FOR MEIBOMIAN GLAND DYSFUNCTION (MGD): 3405",
-    "authors": [
-      "Jennifer P Craig",
-      "Philip Turnbull",
-      "Amy Chen"
-    ],
-    "year": 2014,
-    "journal": "Clinical & Experimental Ophthalmology",
-    "volume": "42",
-    "pages": "66",
-    "url": "https://scholar.google.com/scholar?q=5.+PLACEBO-CONTROLLED+TRIAL+OF+INTENSE+PULSED+LIGHT+%28IPL%29+THERAPY+FOR+MEIBOMIAN+GLAND+DYSFUNCTION+%28MGD%29%3A+3405",
-    "summary": "The definitive study confirming that IPL's therapeutic benefits for MGD are statistically significant compared to placebo.",
-    "type": "journal",
-    "keywords": [
-      "Meibomian Gland Dysfunction",
-      "MGD",
-      "Intense Pulsed Light",
-      "IPL Therapy",
-      "Placebo-Controlled Trial"
     ]
   },
   {
@@ -1784,6 +1751,10 @@ export const publications: Publication[] = [
     "url": "https://scholar.google.com/scholar?q=Emmetropisation+in+the+camera-type+eye+of+the+squid",
     "summary": "Doctoral research establishing the squid as a model for studying the biological mechanisms of refractive error.",
     "type": "report",
+    "themes": [
+      "Myopia & Refractive Error",
+      "Retina, Choroid & Electrophysiology"
+    ],
     "keywords": [
       "Emmetropisation",
       "Squid Eye",
@@ -1804,38 +1775,22 @@ export const publications: Publication[] = [
     "journal": "Clinical and Experimental Optometry",
     "volume": "90(6)",
     "pages": "457-462",
+    "doi": "10.1111/j.1444-0938.2007.00179.x",
     "url": "https://scholar.google.com/scholar?q=Short%E2%80%90and+long%E2%80%90term+vertical+diplopia+secondary+to+blunt+trauma",
-    "summary": "A clinical series analysing cases of double vision following head trauma, identifying both acute and persistent muscle imbalances.",
+    "summary": "This case report documents the short- and long-term clinical findings of a patient who sustained an orbital floor blow-out fracture following blunt trauma to the globe, tracked immediately post-injury, after surgery, and nearly a decade later. It highlights persistent ocular motility considerations and the differential diagnosis of vertical diplopia in optometric practice.",
     "type": "journal",
+    "themes": [
+      "Brain Injury & Neurology",
+      "Eye Movements & Oculomotor",
+      "Ocular Imaging & Diagnostics",
+      "Optometry Practice & Workforce"
+    ],
     "keywords": [
       "vertical diplopia",
       "blunt trauma",
       "double vision",
       "eye injury",
       "optometry"
-    ]
-  },
-  {
-    "id": "67",
-    "doi": "10.1016/j.cub.2015.07.073",
-    "volume": "25",
-    "pages": "R791-R792",
-    "title": "Supplemental Information: Visually guided eye growth in the squid",
-    "authors": [
-      "Philip RK Turnbull",
-      "Simon Backhouse",
-      "John R Phillips"
-    ],
-    "year": 2015,
-    "url": "https://scholar.google.com/scholar?q=Supplemental+Information%3A+Visually+guided+eye+growth+in+the+squid",
-    "summary": "Methodological data detailing the impact of visual deprivation and defocus on cephalopod eye development.",
-    "type": "journal",
-    "keywords": [
-      "squid",
-      "eye growth",
-      "visual system",
-      "vision",
-      "cephalopod"
     ]
   }
 ];

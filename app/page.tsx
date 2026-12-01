@@ -6,7 +6,7 @@ import { Mail, ExternalLink } from 'lucide-react';
 import PublicationsList from './components/PublicationsList';
 import ContactSection from './components/ContactSection';
 import SupervisionRoster, { TOTAL_POSTGRADS_COUNT } from './components/SupervisionRoster';
-import { publications } from './data/publications';
+import { publications, ResearchTheme } from './data/publications';
 import { buildAssetUrl } from '@/app/lib/site';
 import {
   navigateToContactWithSubject,
@@ -18,7 +18,7 @@ type ResearchPillar = 'all' | 'Tech' | 'Diagnostics' | 'Policy';
 interface ResearchArea {
   title: string;
   pillar: 'Tech' | 'Diagnostics' | 'Policy';
-  topics: string[];
+  topics: ResearchTheme[];
   wide?: boolean;
   description: string;
   diagram: ReactNode;
@@ -28,7 +28,7 @@ const RESEARCH_AREAS: ResearchArea[] = [
   {
     title: 'Virtual Reality in Healthcare',
     pillar: 'Tech',
-    topics: ['Vision Technology & VR'],
+    topics: ['Vision Technology, VR & AI'],
     wide: true,
     description:
       'Developing and evaluating virtual reality applications for optometry education and clinical training to enhance real-world learning outcomes.',
@@ -53,7 +53,7 @@ const RESEARCH_AREAS: ResearchArea[] = [
   {
     title: 'Eye Tracking & Gaze Analysis',
     pillar: 'Tech',
-    topics: ['Eye Movements & Oculomotor', 'Vision Technology & VR'],
+    topics: ['Eye Movements & Oculomotor', 'Vision Technology, VR & AI'],
     description:
       'Exploring eye tracking technology to understand visual behaviour, support clinical diagnosis, and build accessible assistive tools.',
     diagram: (
@@ -74,7 +74,7 @@ const RESEARCH_AREAS: ResearchArea[] = [
   {
     title: 'AI in Optometry',
     pillar: 'Tech',
-    topics: ['Vision Technology & VR', 'Optometry Practice & Workforce'],
+    topics: ['Vision Technology, VR & AI', 'Optometry Practice & Workforce'],
     description:
       'Applying machine learning to retinal imaging, disease prediction, clinical decision support, and national practice guidelines.',
     diagram: (
