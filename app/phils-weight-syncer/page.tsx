@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   title: 'Phil\'s Weight Syncer',
   description: 'Information about Phil\'s Weight Syncer, a Python application operated by Philip Turnbull.',
   alternates: {
-    canonical: '/phils-weight-syncer',
+    canonical: '/phils-weight-syncer/',
   },
 };
 

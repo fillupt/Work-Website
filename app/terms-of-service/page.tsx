@@ -4,7 +4,7 @@ export const metadata: Metadata = {
   title: 'Terms of Service',
   description: 'Terms for apps and integrations operated by Philip Turnbull.',
   alternates: {
-    canonical: '/terms-of-service',
+    canonical: '/terms-of-service/',
   },
 };
 

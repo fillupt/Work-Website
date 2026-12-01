@@ -2,11 +2,32 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { publications, Publication, RESEARCH_THEMES, ResearchTheme } from '../data/publications';
-import { generateAPACitation } from '../utils/citation';
-import { ExternalLink, FileText, Users, X, Search, Copy, Check, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  generateAPACitation,
+  generateBibTeX,
+  generateBibTeXCollection,
+  generateRIS,
+  generateRISCollection,
+  getExportFilename,
+  downloadCitationFile,
+} from '../utils/citation';
+import {
+  ExternalLink,
+  FileText,
+  Users,
+  X,
+  Search,
+  Copy,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Download,
+} from 'lucide-react';
 import { PUBLICATIONS_FILTER_EVENT } from '@/app/lib/contactIntent';
 
 const ITEMS_PER_PAGE = 10;
+
+type CitationFormat = 'apa' | 'bibtex' | 'ris';
 
 interface PublicationsListProps {
   showTitle?: boolean;
@@ -17,8 +38,9 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTopics, setSelectedTopics] = useState<Set<string>>(new Set());
   const [selectedYears, setSelectedYears] = useState<Set<number>>(new Set());
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [expandedCitations, setExpandedCitations] = useState<Set<string>>(new Set());
+  const [citationFormats, setCitationFormats] = useState<Record<string, CitationFormat>>({});
 
   // Listen for Research Area card clicks to pre-filter matching topic(s)
   useEffect(() => {
@@ -129,8 +151,15 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
     });
   };
 
-  const handleCopyCitation = async (pub: Publication) => {
-    const citation = generateAPACitation(pub);
+  const getCitationText = (pub: Publication, format: CitationFormat): string => {
+    if (format === 'bibtex') return generateBibTeX(pub);
+    if (format === 'ris') return generateRIS(pub);
+    return generateAPACitation(pub);
+  };
+
+  const handleCopyCitation = async (pub: Publication, format: CitationFormat = 'apa') => {
+    const citation = getCitationText(pub, format);
+    const key = `${pub.id}:${format}`;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(citation);
@@ -146,12 +175,27 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
         document.body.removeChild(textArea);
         if (!successful) throw new Error('Fallback copy failed');
       }
-      setCopiedId(pub.id);
-      window.setTimeout(() => setCopiedId(null), 2000);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((current) => (current === key ? null : current)), 2000);
     } catch (err) {
       console.error('Failed to copy citation:', err);
       alert('Failed to copy citation to clipboard. Please copy it manually.');
     }
+  };
+
+  const handleDownloadSingle = (pub: Publication, format: 'bib' | 'ris') => {
+    const content = format === 'bib' ? generateBibTeX(pub) : generateRIS(pub);
+    downloadCitationFile(content, getExportFilename(pub, format), format);
+  };
+
+  const handleDownloadFiltered = (format: 'bib' | 'ris') => {
+    if (filteredPublications.length === 0) return;
+    const content =
+      format === 'bib'
+        ? generateBibTeXCollection(filteredPublications)
+        : generateRISCollection(filteredPublications);
+    const suffix = hasActiveFilters ? '-filtered' : '';
+    downloadCitationFile(content, `philip-turnbull-publications${suffix}.${format}`, format);
   };
 
   const firstYear = yearStats[0]?.year ?? 2007;
@@ -253,11 +297,43 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
             />
           </div>
 
-          <div className="flex items-center gap-3 text-xs font-mono-tech" style={{ color: 'var(--ink-muted)' }}>
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tech" style={{ color: 'var(--ink-muted)' }}>
             <span>
               Showing <strong style={{ color: 'var(--ink-primary)' }}>{currentPublications.length}</strong> of{' '}
               <strong style={{ color: 'var(--ink-primary)' }}>{filteredPublications.length}</strong>
             </span>
+            {filteredPublications.length > 0 && (
+              <div className="inline-flex items-center gap-1.5" role="group" aria-label="Export matching publications">
+                <button
+                  type="button"
+                  onClick={() => handleDownloadFiltered('bib')}
+                  title={`Download ${filteredPublications.length} matching publication${filteredPublications.length === 1 ? '' : 's'} as BibTeX (.bib)`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold transition-colors hover:opacity-85"
+                  style={{
+                    background: 'var(--bg-surface)',
+                    color: 'var(--ink-secondary)',
+                    border: '1px solid var(--border-strong)',
+                  }}
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Export .bib</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDownloadFiltered('ris')}
+                  title={`Download ${filteredPublications.length} matching publication${filteredPublications.length === 1 ? '' : 's'} as RIS (.ris)`}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold transition-colors hover:opacity-85"
+                  style={{
+                    background: 'var(--bg-surface)',
+                    color: 'var(--ink-secondary)',
+                    border: '1px solid var(--border-strong)',
+                  }}
+                >
+                  <Download className="w-3 h-3" />
+                  <span>Export .ris</span>
+                </button>
+              </div>
+            )}
             {hasActiveFilters && (
               <button
                 type="button"
@@ -362,15 +438,15 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
 
                       <button
                         type="button"
-                        onClick={() => handleCopyCitation(pub)}
+                        onClick={() => handleCopyCitation(pub, 'apa')}
                         className="inline-flex items-center gap-1.5 font-mono-tech text-xs px-2.5 py-1 rounded transition-colors shrink-0"
                         style={{
                           border: '1px solid var(--border-subtle)',
-                          color: copiedId === pub.id ? 'var(--accent)' : 'var(--ink-secondary)',
-                          background: copiedId === pub.id ? 'var(--accent-soft)' : 'transparent',
+                          color: copiedKey === `${pub.id}:apa` ? 'var(--accent)' : 'var(--ink-secondary)',
+                          background: copiedKey === `${pub.id}:apa` ? 'var(--accent-soft)' : 'transparent',
                         }}
                       >
-                        {copiedId === pub.id ? (
+                        {copiedKey === `${pub.id}:apa` ? (
                           <>
                             <Check className="w-3.5 h-3.5" />
                             <span>Copied APA</span>
@@ -434,15 +510,51 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
                       className="pt-3 flex flex-wrap items-center justify-between gap-3"
                       style={{ borderTop: '1px solid var(--border-subtle)' }}
                     >
-                      <button
-                        type="button"
-                        onClick={() => toggleCitationBox(pub.id)}
-                        className="inline-flex items-center gap-1 font-mono-tech text-xs transition-colors"
-                        style={{ color: 'var(--ink-muted)', background: 'transparent' }}
-                      >
-                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                        <span>{isExpanded ? 'Hide APA citation' : 'Show APA citation'}</span>
-                      </button>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleCitationBox(pub.id)}
+                          className="inline-flex items-center gap-1 font-mono-tech text-xs transition-colors"
+                          style={{ color: 'var(--ink-muted)', background: 'transparent' }}
+                        >
+                          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                          <span>{isExpanded ? 'Hide citations' : 'Show citations'}</span>
+                        </button>
+
+                        <span style={{ color: 'var(--border-strong)' }} aria-hidden="true">
+                          ·
+                        </span>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadSingle(pub, 'bib')}
+                          title={`Download BibTeX (.bib) for "${pub.title}"`}
+                          className="inline-flex items-center gap-1 font-mono-tech text-xs px-2 py-0.5 rounded transition-colors hover:opacity-85"
+                          style={{
+                            border: '1px solid var(--border-subtle)',
+                            color: 'var(--ink-secondary)',
+                            background: 'var(--bg-page)',
+                          }}
+                        >
+                          <Download className="w-3 h-3" />
+                          <span>.bib</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadSingle(pub, 'ris')}
+                          title={`Download RIS (.ris) for "${pub.title}"`}
+                          className="inline-flex items-center gap-1 font-mono-tech text-xs px-2 py-0.5 rounded transition-colors hover:opacity-85"
+                          style={{
+                            border: '1px solid var(--border-subtle)',
+                            color: 'var(--ink-secondary)',
+                            background: 'var(--bg-page)',
+                          }}
+                        >
+                          <Download className="w-3 h-3" />
+                          <span>.ris</span>
+                        </button>
+                      </div>
 
                       {(pub.doi || pub.url) && (
                         <div className="flex items-center gap-4 text-xs font-semibold">
@@ -474,22 +586,119 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
                       )}
                     </div>
 
-                    {/* Expandable Full APA Citation */}
-                    {isExpanded && (
-                      <div
-                        className="p-3.5 rounded-lg text-xs sm:text-sm leading-relaxed"
-                        style={{
-                          background: 'var(--bg-page)',
-                          border: '1px solid var(--border-subtle)',
-                          color: 'var(--ink-secondary)',
-                        }}
-                      >
-                        <div className="font-mono-tech text-[11px] uppercase tracking-wider mb-1" style={{ color: 'var(--ink-muted)' }}>
-                          APA Citation
+                    {/* Expandable Multi-Format Citation Drawer (APA / BibTeX / RIS) */}
+                    {isExpanded && (() => {
+                      const activeFormat: CitationFormat = citationFormats[pub.id] ?? 'apa';
+                      const formatCopied = copiedKey === `${pub.id}:${activeFormat}`;
+                      const citationText = getCitationText(pub, activeFormat);
+                      const formatTabs: Array<{ value: CitationFormat; label: string }> = [
+                        { value: 'apa', label: 'APA' },
+                        { value: 'bibtex', label: 'BibTeX' },
+                        { value: 'ris', label: 'RIS' },
+                      ];
+
+                      return (
+                        <div
+                          className="p-3.5 rounded-lg text-xs sm:text-sm leading-relaxed space-y-2.5"
+                          style={{
+                            background: 'var(--bg-page)',
+                            border: '1px solid var(--border-subtle)',
+                            color: 'var(--ink-secondary)',
+                          }}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div
+                              className="inline-flex items-center gap-1"
+                              role="tablist"
+                              aria-label={`Citation formats for ${pub.title}`}
+                            >
+                              {formatTabs.map((tab) => {
+                                const selected = activeFormat === tab.value;
+                                return (
+                                  <button
+                                    key={tab.value}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={selected}
+                                    onClick={() =>
+                                      setCitationFormats((prev) => ({
+                                        ...prev,
+                                        [pub.id]: tab.value,
+                                      }))
+                                    }
+                                    className="font-mono-tech text-[11px] uppercase tracking-wider px-2.5 py-1 rounded transition-colors"
+                                    style={{
+                                      background: selected ? 'var(--accent-soft)' : 'transparent',
+                                      color: selected ? 'var(--accent)' : 'var(--ink-muted)',
+                                      fontWeight: selected ? 600 : 500,
+                                    }}
+                                  >
+                                    {tab.label}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleCopyCitation(pub, activeFormat)}
+                                className="inline-flex items-center gap-1 font-mono-tech text-[11px] px-2.5 py-1 rounded transition-colors"
+                                style={{
+                                  border: '1px solid var(--border-subtle)',
+                                  color: formatCopied ? 'var(--accent)' : 'var(--ink-secondary)',
+                                  background: formatCopied ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                                }}
+                              >
+                                {formatCopied ? (
+                                  <>
+                                    <Check className="w-3 h-3" />
+                                    <span>Copied</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="w-3 h-3" />
+                                    <span>Copy</span>
+                                  </>
+                                )}
+                              </button>
+
+                              {activeFormat !== 'apa' && (
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDownloadSingle(pub, activeFormat === 'bibtex' ? 'bib' : 'ris')
+                                  }
+                                  className="inline-flex items-center gap-1 font-mono-tech text-[11px] px-2.5 py-1 rounded transition-colors"
+                                  style={{
+                                    border: '1px solid var(--border-subtle)',
+                                    color: 'var(--accent)',
+                                    background: 'var(--accent-soft)',
+                                  }}
+                                >
+                                  <Download className="w-3 h-3" />
+                                  <span>Download .{activeFormat === 'bibtex' ? 'bib' : 'ris'}</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {activeFormat === 'apa' ? (
+                            <p className="m-0">{citationText}</p>
+                          ) : (
+                            <pre
+                              className="m-0 font-mono-tech text-[11px] sm:text-xs leading-relaxed overflow-x-auto thin-scroll p-2.5 rounded"
+                              style={{
+                                background: 'var(--bg-surface-alt)',
+                                color: 'var(--ink-primary)',
+                              }}
+                            >
+                              <code>{citationText}</code>
+                            </pre>
+                          )}
                         </div>
-                        <p className="m-0">{generateAPACitation(pub)}</p>
-                      </div>
-                    )}
+                      );
+                    })()}
                   </article>
                 );
               })}

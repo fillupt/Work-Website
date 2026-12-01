@@ -4,7 +4,7 @@ export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'Privacy information for apps and integrations operated by Philip Turnbull.',
   alternates: {
-    canonical: '/privacy-policy',
+    canonical: '/privacy-policy/',
   },
 };
 

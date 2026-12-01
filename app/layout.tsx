@@ -29,8 +29,33 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Associate Professor Philip Turnbull - Optometry and Vision Science",
-  description: "Associate Professor at the School of Optometry and Vision Science, University of Auckland, specialising in virtual patients, eye tracking, and digital health innovation.",
+  title: {
+    default: "Associate Professor Philip Turnbull - Optometry and Vision Science",
+    template: "%s | Associate Professor Philip Turnbull",
+  },
+  description:
+    "Associate Professor Philip Turnbull at the School of Optometry and Vision Science, University of Auckland. Research in virtual reality, eye tracking, AI in optometry, myopia, TBI, eye care equity, and forensic optometry.",
+  keywords: [
+    "Philip Turnbull",
+    "Optometry",
+    "Vision Science",
+    "University of Auckland",
+    "Virtual Patient",
+    "Virtual Eyes Lab",
+    "Eye Tracking",
+    "Virtual Reality in Healthcare",
+    "AI in Optometry",
+    "Myopia Control",
+    "Traumatic Brain Injury",
+    "Dry Eye",
+    "Forensic Optometry",
+    "Expert Witness Optometry",
+    "Aotearoa New Zealand",
+  ],
+  authors: [{ name: "Philip Turnbull", url: getSiteUrl() }],
+  creator: "Philip Turnbull",
+  publisher: "Philip Turnbull",
+  category: "Education & Healthcare Research",
   metadataBase: new URL(getSiteUrl()),
   alternates: {
     canonical: '/',
@@ -48,7 +73,8 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Associate Professor Philip Turnbull - Optometry and Vision Science",
-    description: "Associate Professor at the School of Optometry and Vision Science, University of Auckland, specialising in virtual patients, eye tracking, and digital health innovation.",
+    description:
+      "Associate Professor at the School of Optometry and Vision Science, University of Auckland, specialising in virtual reality, eye tracking, AI in optometry, clinical standards, and eye care equity.",
     type: 'website',
     locale: 'en_NZ',
     url: '/',
@@ -65,7 +91,8 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: "Associate Professor Philip Turnbull - Optometry and Vision Science",
-    description: "Associate Professor at the School of Optometry and Vision Science, University of Auckland, specialising in virtual patients, eye tracking, and digital health innovation.",
+    description:
+      "Associate Professor at the School of Optometry and Vision Science, University of Auckland, specialising in virtual reality, eye tracking, AI in optometry, clinical standards, and eye care equity.",
     images: [buildAbsoluteUrl('/twitter-image')],
   },
 };
@@ -79,21 +106,74 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const personSchema = {
+  const siteUrl = getSiteUrl();
+  const structuredData = {
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'Philip Turnbull',
-    jobTitle: 'Associate Professor in Optometry',
-    url: getSiteUrl(),
-    image: buildAbsoluteUrl('/images/profile-photo.jpg'),
-    affiliation: {
-      '@type': 'CollegeOrUniversity',
-      name: 'University of Auckland',
-      url: 'https://www.auckland.ac.nz/',
-    },
-    sameAs: [
-      'https://orcid.org/0000-0002-9892-2964',
-      'https://profiles.auckland.ac.nz/p-turnbull/about',
+    '@graph': [
+      {
+        '@type': 'Person',
+        '@id': `${siteUrl}/#person`,
+        name: 'Philip Turnbull',
+        alternateName: ['Philip R. K. Turnbull', 'Philip RK Turnbull', 'Phil Turnbull'],
+        honorificPrefix: 'Associate Professor',
+        honorificSuffix: 'PhD, B Optom (Hons)',
+        jobTitle: 'Associate Professor in Optometry',
+        description:
+          'Optometrist, researcher, and educator at the School of Optometry and Vision Science, University of Auckland, leading the Virtual Eyes Lab.',
+        url: siteUrl,
+        image: buildAbsoluteUrl('/images/profile-photo.jpg'),
+        email: 'mailto:p.turnbull@auckland.ac.nz',
+        telephone: '+64-9-373-7599',
+        worksFor: {
+          '@type': 'EducationalOrganization',
+          name: 'School of Optometry and Vision Science, University of Auckland',
+          url: 'https://www.auckland.ac.nz/',
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: '85 Park Road, Grafton',
+            addressLocality: 'Auckland',
+            postalCode: '1023',
+            addressCountry: 'NZ',
+          },
+        },
+        affiliation: {
+          '@type': 'CollegeOrUniversity',
+          name: 'University of Auckland',
+          url: 'https://www.auckland.ac.nz/',
+        },
+        knowsAbout: [
+          'Optometry',
+          'Vision Science',
+          'Virtual Reality in Healthcare',
+          'Virtual Patient Simulation',
+          'Eye Tracking',
+          'Artificial Intelligence in Optometry',
+          'Myopia Control',
+          'Traumatic Brain Injury and Oculomotor Function',
+          'Ocular Surface and Dry Eye',
+          'Public Health and Eye Care Equity',
+          'Forensic Optometry',
+          'Optometry Scope of Practice and Health Policy',
+        ],
+        sameAs: [
+          'https://orcid.org/0000-0002-9892-2964',
+          'https://profiles.auckland.ac.nz/p-turnbull/about',
+          'https://github.com/fillupt',
+          'https://virtualpatient.co.nz',
+        ],
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        url: siteUrl,
+        name: 'Associate Professor Philip Turnbull',
+        description:
+          'Academic profile, research themes, postgraduate supervision, advisory services, and publications of Associate Professor Philip Turnbull.',
+        inLanguage: 'en-NZ',
+        author: {
+          '@id': `${siteUrl}/#person`,
+        },
+      },
     ],
   };
 
@@ -135,12 +215,11 @@ export default function RootLayout({
             `,
           }}
         />
-        <Script
-          id="person-ld-json"
+        <script
+          id="site-ld-json"
           type="application/ld+json"
-          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(personSchema),
+            __html: JSON.stringify(structuredData),
           }}
         />
         <Script
