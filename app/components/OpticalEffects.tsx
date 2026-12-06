@@ -2,36 +2,35 @@
 
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import { PANORAMA_PANELS, PANORAMA_PROGRESS_EVENT } from '@/app/lib/contactIntent';
 
 export default function OpticalEffects() {
   const pathname = usePathname();
-  const [scrollPct, setScrollPct] = useState(0);
+  const [progress, setProgress] = useState(0);
 
-  // Subtle specular glint coordinate tracking on interactive .glint-surface elements
+  // Sync top horizon progress bar & drifting watermark with homepage horizontal panorama
   useEffect(() => {
-    const handlePointerMove = (e: PointerEvent) => {
-      const target = (e.target as HTMLElement | null)?.closest?.('.glint-surface') as HTMLElement | null;
-      if (target) {
-        const rect = target.getBoundingClientRect();
-        target.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-        target.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-      }
-    };
+    if (pathname === '/') {
+      const handlePanoramaProgress = (event: Event) => {
+        const custom = event as CustomEvent<number>;
+        if (typeof custom.detail === 'number') {
+          setProgress(Math.max(0, Math.min(1, custom.detail)));
+        }
+      };
 
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    return () => window.removeEventListener('pointermove', handlePointerMove);
-  }, []);
+      window.addEventListener(PANORAMA_PROGRESS_EVENT, handlePanoramaProgress);
+      return () => window.removeEventListener(PANORAMA_PROGRESS_EVENT, handlePanoramaProgress);
+    }
 
-  // Scroll progress optical track
-  useEffect(() => {
+    // On subpages, track vertical scroll cleanly
     const handleScroll = () => {
       const h = document.documentElement;
       const denom = h.scrollHeight - h.clientHeight;
       if (denom <= 0) {
-        setScrollPct(0);
+        setProgress(0);
         return;
       }
-      setScrollPct(Math.min(100, Math.max(0, (h.scrollTop / denom) * 100)));
+      setProgress(Math.min(1, Math.max(0, h.scrollTop / denom)));
     };
 
     handleScroll();
@@ -39,40 +38,25 @@ export default function OpticalEffects() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [pathname]);
 
-  // Scroll reveal observer for .reveal sections
-  useEffect(() => {
-    const elements = Array.from(document.querySelectorAll('.reveal'));
-    if (!elements.length) return;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      elements.forEach((el) => el.classList.add('in-view'));
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('in-view');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.06 }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, [pathname]);
+  const barScale =
+    pathname === '/'
+      ? 1 / PANORAMA_PANELS.length + progress * (1 - 1 / PANORAMA_PANELS.length)
+      : Math.max(0.08, progress);
 
   return (
     <>
-      <div className="scroll-progress" style={{ width: `${scrollPct}%` }} aria-hidden="true" />
-      <div className="ambient-optics" aria-hidden="true">
-        <div className="ambient-orb ambient-orb-1" />
-        <div className="ambient-orb ambient-orb-2" />
-        <div className="ambient-orb ambient-orb-3" />
-        <div className="ambient-beam" />
+      <div className="panorama-progress-track" aria-hidden="true">
+        <div
+          className="panorama-progress-fill"
+          style={{ transform: `scaleX(${barScale.toFixed(4)})` }}
+        />
+      </div>
+      <div
+        className="editorial-watermark"
+        style={{ transform: `translate3d(${(-progress * 180).toFixed(1)}px, 0, 0)` }}
+        aria-hidden="true"
+      >
+        virtual eyes · aotearoa · optometry · vision science
       </div>
     </>
   );

@@ -5,25 +5,12 @@ import { publications, Publication, RESEARCH_THEMES, ResearchTheme } from '../da
 import {
   generateAPACitation,
   generateBibTeX,
-  generateBibTeXCollection,
   generateRIS,
-  generateRISCollection,
   getExportFilename,
   downloadCitationFile,
 } from '../utils/citation';
-import {
-  ExternalLink,
-  FileText,
-  Users,
-  X,
-  Search,
-  Copy,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Download,
-} from 'lucide-react';
 import { PUBLICATIONS_FILTER_EVENT } from '@/app/lib/contactIntent';
+import { useTheme } from '@/app/providers/ThemeProvider';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -31,18 +18,26 @@ type CitationFormat = 'apa' | 'bibtex' | 'ris';
 
 interface PublicationsListProps {
   showTitle?: boolean;
+  onContentChange?: () => void;
 }
 
-export default function PublicationsList({ showTitle = true }: PublicationsListProps) {
+export default function PublicationsList({
+  showTitle = true,
+  onContentChange,
+}: PublicationsListProps) {
+  const { layoutMode } = useTheme();
+  const isTiles = layoutMode === 'tiles';
+
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTopics, setSelectedTopics] = useState<Set<string>>(new Set());
   const [selectedYears, setSelectedYears] = useState<Set<number>>(new Set());
+  const [themePickerOpen, setThemePickerOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [expandedCitations, setExpandedCitations] = useState<Set<string>>(new Set());
   const [citationFormats, setCitationFormats] = useState<Record<string, CitationFormat>>({});
 
-  // Listen for Research Area card clicks to pre-filter matching topic(s)
+  // Listen for Research Area clicks to pre-filter matching topic(s)
   useEffect(() => {
     const handleFilterEvent = (event: Event) => {
       const customEvent = event as CustomEvent<string[]>;
@@ -105,29 +100,40 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
     });
   }, [selectedTopics, selectedYears, searchQuery]);
 
+  // Notify panorama container whenever visible list height changes
+  useEffect(() => {
+    if (!onContentChange) return;
+    const id = window.requestAnimationFrame(onContentChange);
+    return () => window.cancelAnimationFrame(id);
+  }, [
+    onContentChange,
+    filteredPublications.length,
+    currentPage,
+    themePickerOpen,
+    expandedCitations.size,
+    layoutMode,
+  ]);
+
   const totalPages = Math.ceil(filteredPublications.length / ITEMS_PER_PAGE);
   const visibleCount = currentPage * ITEMS_PER_PAGE;
   const currentPublications = filteredPublications.slice(0, visibleCount);
-  const hasActiveFilters = Boolean(searchQuery || selectedTopics.size > 0 || selectedYears.size > 0);
+  const remaining = Math.max(0, filteredPublications.length - currentPublications.length);
+  const hasActiveFilters = Boolean(
+    searchQuery.trim() || selectedTopics.size > 0 || selectedYears.size > 0
+  );
 
   const handleTopicToggle = (topic: string) => {
     const next = new Set(selectedTopics);
-    if (next.has(topic)) {
-      next.delete(topic);
-    } else {
-      next.add(topic);
-    }
+    if (next.has(topic)) next.delete(topic);
+    else next.add(topic);
     setSelectedTopics(next);
     setCurrentPage(1);
   };
 
   const handleYearToggle = (year: number) => {
     const next = new Set(selectedYears);
-    if (next.has(year)) {
-      next.delete(year);
-    } else {
-      next.add(year);
-    }
+    if (next.has(year)) next.delete(year);
+    else next.add(year);
     setSelectedYears(next);
     setCurrentPage(1);
   };
@@ -142,11 +148,8 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
   const toggleCitationBox = (id: string) => {
     setExpandedCitations((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   };
@@ -179,7 +182,6 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
       window.setTimeout(() => setCopiedKey((current) => (current === key ? null : current)), 2000);
     } catch (err) {
       console.error('Failed to copy citation:', err);
-      alert('Failed to copy citation to clipboard. Please copy it manually.');
     }
   };
 
@@ -188,80 +190,93 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
     downloadCitationFile(content, getExportFilename(pub, format), format);
   };
 
-  const handleDownloadFiltered = (format: 'bib' | 'ris') => {
-    if (filteredPublications.length === 0) return;
-    const content =
-      format === 'bib'
-        ? generateBibTeXCollection(filteredPublications)
-        : generateRISCollection(filteredPublications);
-    const suffix = hasActiveFilters ? '-filtered' : '';
-    downloadCitationFile(content, `philip-turnbull-publications${suffix}.${format}`, format);
-  };
-
   const firstYear = yearStats[0]?.year ?? 2007;
   const lastYear = yearStats[yearStats.length - 1]?.year ?? 2026;
 
   return (
-    <div className="w-full space-y-8">
+    <div className="w-full space-y-7">
       {showTitle && (
-        <div className="space-y-2">
-          <div className="font-mono-tech text-xs font-semibold tracking-wider" style={{ color: 'var(--accent)' }}>
-            <span className="only-lens-1">04 · BIBLIOGRAPHY</span>
-            <span className="only-lens-2">04 // PUBLICATIONS ARCHIVE ({publications.length} TOTAL)</span>
+        <div className="space-y-1.5">
+          <div
+            className="text-xs font-bold uppercase tracking-[0.18em]"
+            style={{ color: 'var(--pounamu)' }}
+          >
+            03 · RESEARCH OUTPUTS
           </div>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight m-0" style={{ color: 'var(--ink-primary)' }}>
-            Publications
+          <h1
+            className="metro-light text-4xl sm:text-5xl tracking-tight m-0"
+            style={{ color: 'var(--ink-primary)' }}
+          >
+            outputs
           </h1>
-          <p className="text-sm sm:text-base m-0" style={{ color: 'var(--ink-secondary)' }}>
-            Explore research outputs across vision science, optometry, digital health, and health policy.
+          <p className="text-sm m-0" style={{ color: 'var(--ink-secondary)' }}>
+            Journal articles, clinical guidelines, and policy briefings across optometry, vision science, and digital health.
           </p>
         </div>
       )}
 
-      {/* Interactive Year Timeline Bar Chart */}
-      <div className="surface-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <span className="font-mono-tech text-xs font-semibold" style={{ color: 'var(--ink-secondary)' }}>
-            Outputs by Year ({firstYear} – {lastYear}) · Click a bar to filter
-          </span>
-          <span className="font-mono-tech text-xs font-semibold" style={{ color: 'var(--accent)' }}>
-            {publications.length} total works
-          </span>
+      {/* 1. Sharp 0px Interactive Year Timeline Chart */}
+      <div className="metro-stagger space-y-3" style={{ '--stagger': 0 } as React.CSSProperties}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div
+            className="text-xs font-bold uppercase tracking-[0.18em]"
+            style={{ color: 'var(--pounamu)' }}
+          >
+            03 · OUTPUTS BY YEAR ({firstYear}–{lastYear})
+          </div>
+          <div className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
+            Click any bar to filter · {filteredPublications.length} of {publications.length} shown
+          </div>
         </div>
 
-        <div className="flex items-end gap-2 sm:gap-3 h-36 pt-6 overflow-x-auto thin-scroll pb-1">
+        <div
+          className="no-scrollbar flex items-end gap-1.5 sm:gap-2.5 h-28 pt-5 pb-2 overflow-x-auto"
+          style={
+            isTiles
+              ? { background: 'var(--bg-surface)', padding: '16px 14px 10px' }
+              : { borderBottom: '1px solid var(--border-subtle)' }
+          }
+          role="group"
+          aria-label="Filter outputs by publication year"
+        >
           {yearStats.map(({ year, count }) => {
-            const pct = Math.max(14, Math.round((count / maxYearCount) * 100));
+            const pct = Math.max(12, Math.round((count / maxYearCount) * 100));
             const isSelected = selectedYears.has(year);
             const hasAnyYear = selectedYears.size > 0;
+
             return (
               <button
                 key={year}
                 type="button"
                 onClick={() => handleYearToggle(year)}
-                className="flex-1 min-w-[34px] h-full flex flex-col items-center justify-end gap-1.5 group bg-transparent border-0 p-0"
-                title={`${year}: ${count} publication${count === 1 ? '' : 's'}`}
+                className="flex-1 min-w-[26px] h-full flex flex-col items-center justify-end gap-1 bg-transparent border-0 p-0 group"
+                title={`${year}: ${count} output${count === 1 ? '' : 's'}`}
                 aria-pressed={isSelected}
               >
                 <span
-                  className={`font-mono-tech text-xs transition-opacity ${
-                    isSelected ? 'opacity-100 font-bold' : 'opacity-65 group-hover:opacity-100'
-                  }`}
-                  style={{ color: isSelected ? 'var(--accent)' : 'var(--ink-muted)' }}
+                  className="font-mono-tech text-[11px] transition-opacity"
+                  style={{
+                    color: isSelected ? 'var(--pounamu)' : 'var(--ink-muted)',
+                    opacity: isSelected ? 1 : hasAnyYear ? 0.35 : 0.72,
+                    fontWeight: isSelected ? 700 : 400,
+                  }}
                 >
                   {count}
                 </span>
-                <div
-                  className="w-full rounded-t transition-all duration-300 group-hover:brightness-110"
+                <span
+                  className="w-full block transition-all duration-300 group-hover:opacity-100"
                   style={{
                     height: `${pct}%`,
-                    background: isSelected ? 'var(--chart-bar-active)' : 'var(--chart-bar)',
-                    opacity: hasAnyYear && !isSelected ? 0.4 : 1,
+                    background: isSelected ? 'var(--pounamu)' : 'var(--pounamu-bar)',
+                    opacity: hasAnyYear && !isSelected ? 0.32 : 1,
                   }}
                 />
                 <span
-                  className={`font-mono-tech text-xs ${isSelected ? 'font-bold' : ''}`}
-                  style={{ color: isSelected ? 'var(--accent)' : 'var(--ink-muted)' }}
+                  className="font-mono-tech text-[11px]"
+                  style={{
+                    color: isSelected ? 'var(--pounamu)' : 'var(--ink-muted)',
+                    fontWeight: isSelected ? 700 : 400,
+                  }}
                 >
                   {String(year).slice(2)}
                 </span>
@@ -271,455 +286,424 @@ export default function PublicationsList({ showTitle = true }: PublicationsListP
         </div>
       </div>
 
-      {/* Search + Topic Filter Controls */}
-      <div className="space-y-4">
-        <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
-          <div className="relative flex-1 max-w-lg">
-            <Search
-              className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-              style={{ color: 'var(--ink-muted)' }}
-            />
+      {/* 2. Pure Text-Only Search & Theme Picker Row */}
+      <div className="metro-stagger space-y-3" style={{ '--stagger': 1 } as React.CSSProperties}>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
+          <div className="flex-1 min-w-[200px] max-w-md">
             <input
               type="text"
-              placeholder="Search title, author, journal, or keyword…"
+              placeholder="search title, author, journal, or summary…"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
                 setCurrentPage(1);
               }}
-              className="w-full pl-10 pr-4 py-2.5 text-sm outline-none transition-colors"
-              style={{
-                background: 'var(--bg-surface)',
-                border: '1px solid var(--border-strong)',
-                color: 'var(--ink-primary)',
-                borderRadius: 'var(--radius-card)',
-              }}
+              aria-label="Search research outputs"
+              className="metro-line-input w-full text-sm"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 text-xs font-mono-tech" style={{ color: 'var(--ink-muted)' }}>
-            <span>
-              Showing <strong style={{ color: 'var(--ink-primary)' }}>{currentPublications.length}</strong> of{' '}
-              <strong style={{ color: 'var(--ink-primary)' }}>{filteredPublications.length}</strong>
-            </span>
-            {filteredPublications.length > 0 && (
-              <div className="inline-flex items-center gap-1.5" role="group" aria-label="Export matching publications">
-                <button
-                  type="button"
-                  onClick={() => handleDownloadFiltered('bib')}
-                  title={`Download ${filteredPublications.length} matching publication${filteredPublications.length === 1 ? '' : 's'} as BibTeX (.bib)`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold transition-colors hover:opacity-85"
-                  style={{
-                    background: 'var(--bg-surface)',
-                    color: 'var(--ink-secondary)',
-                    border: '1px solid var(--border-strong)',
-                  }}
-                >
-                  <Download className="w-3 h-3" />
-                  <span>Export .bib</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDownloadFiltered('ris')}
-                  title={`Download ${filteredPublications.length} matching publication${filteredPublications.length === 1 ? '' : 's'} as RIS (.ris)`}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-semibold transition-colors hover:opacity-85"
-                  style={{
-                    background: 'var(--bg-surface)',
-                    color: 'var(--ink-secondary)',
-                    border: '1px solid var(--border-strong)',
-                  }}
-                >
-                  <Download className="w-3 h-3" />
-                  <span>Export .ris</span>
-                </button>
-              </div>
-            )}
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleClearFilters}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full font-semibold transition-colors"
-                style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-              >
-                Clear filters
-                <X className="w-3 h-3" />
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => setThemePickerOpen((prev) => !prev)}
+            aria-expanded={themePickerOpen}
+            className={`metro-text-filter leading-none ${
+              themePickerOpen || selectedTopics.size > 0 ? 'is-active' : ''
+            }`}
+            style={{ fontSize: '14px' }}
+          >
+            themes{selectedTopics.size > 0 ? ` (${selectedTopics.size})` : ''}{' '}
+            {themePickerOpen ? '−' : '+'}
+          </button>
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              className="metro-action-link text-xs uppercase tracking-[0.14em] font-bold leading-none"
+              style={{ color: 'var(--pounamu)' }}
+            >
+              clear ×
+            </button>
+          )}
         </div>
 
-        {/* Topic Filter Pills */}
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter publications by topic">
-          {allTopics.map((topic) => {
-            const isSelected = selectedTopics.has(topic);
-            return (
+        {/* Collapsible Borderless 10-Theme Text Picker */}
+        {themePickerOpen && (
+          <div
+            className="drawer-enter py-3.5 px-4"
+            style={{
+              background: 'var(--bg-surface)',
+              borderLeft: '2px solid var(--pounamu)',
+            }}
+          >
+            <div
+              className="text-[11px] font-bold uppercase tracking-[0.18em] mb-2.5"
+              style={{ color: 'var(--ink-muted)' }}
+            >
+              SELECT ONE OR MORE RESEARCH THEMES
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-2" role="group" aria-label="Filter outputs by theme">
+              {allTopics.map((topic) => {
+                const isSelected = selectedTopics.has(topic);
+                return (
+                  <button
+                    key={topic}
+                    type="button"
+                    onClick={() => handleTopicToggle(topic)}
+                    aria-pressed={isSelected}
+                    className="bg-transparent border-0 p-0 text-xs inline-flex items-center gap-2 transition-opacity"
+                    style={{
+                      color: isSelected ? 'var(--pounamu)' : 'var(--ink-primary)',
+                      opacity: isSelected ? 1 : 0.52,
+                      fontWeight: isSelected ? 600 : 400,
+                    }}
+                  >
+                    <span
+                      className="inline-block w-1.5 h-1.5"
+                      style={{
+                        background: isSelected ? 'var(--pounamu)' : 'var(--border-strong)',
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span>{topic}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Active Filter Readout (Plain inline text tokens) */}
+        {(selectedTopics.size > 0 || selectedYears.size > 0) && (
+          <div
+            className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"
+            style={{ color: 'var(--ink-muted)' }}
+          >
+            <span className="font-mono-tech uppercase tracking-wider">Active:</span>
+            {Array.from(selectedYears)
+              .sort((a, b) => a - b)
+              .map((year) => (
+                <button
+                  key={year}
+                  type="button"
+                  onClick={() => handleYearToggle(year)}
+                  className="metro-action-link font-semibold"
+                  style={{ color: 'var(--pounamu)' }}
+                >
+                  {year} ×
+                </button>
+              ))}
+            {Array.from(selectedTopics).map((topic) => (
               <button
                 key={topic}
                 type="button"
                 onClick={() => handleTopicToggle(topic)}
-                aria-pressed={isSelected}
-                className="px-3 py-1.5 text-xs font-medium rounded-full transition-all"
-                style={{
-                  background: isSelected ? 'var(--accent)' : 'var(--bg-surface)',
-                  color: isSelected ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                  border: isSelected ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
-                }}
+                className="metro-action-link font-semibold"
+                style={{ color: 'var(--pounamu)' }}
               >
-                {topic}
+                {topic} ×
               </button>
-            );
-          })}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Results List */}
-      <div id="publications-results" className="rounded-xl">
+      {/* 3. Outputs Stream (Hairline Editorial vs. Modular Tiles) */}
+      <div
+        id="publications-results"
+        className={`metro-stagger ${isTiles ? 'space-y-3' : ''}`}
+        style={
+          {
+            '--stagger': 2,
+            ...(isTiles ? {} : { borderTop: '1px solid var(--border-subtle)' }),
+          } as React.CSSProperties
+        }
+      >
         {filteredPublications.length === 0 ? (
-          <div className="surface-card p-8 text-center space-y-3">
+          <div className="py-12 space-y-3">
             <p className="text-sm m-0" style={{ color: 'var(--ink-secondary)' }}>
-              No publications match your current search or filter selection.
+              No outputs match the active search or filter selection.
             </p>
             <button
               type="button"
               onClick={handleClearFilters}
-              className="px-4 py-2 text-xs font-semibold rounded-full"
-              style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+              className="metro-text-filter is-active"
             >
-              Reset all filters
+              reset all filters
             </button>
           </div>
         ) : (
           <>
-            <div className="space-y-4">
-              {currentPublications.map((pub) => {
-                const isExpanded = expandedCitations.has(pub.id);
-                const typeBadgeStyle =
-                  pub.type === 'report'
-                    ? { background: 'var(--accent-2-soft)', color: 'var(--accent-2)' }
-                    : pub.type === 'media'
-                    ? { background: 'var(--accent-3-soft)', color: 'var(--accent-3)' }
-                    : { background: 'var(--bg-surface-alt)', color: 'var(--ink-secondary)' };
+            {currentPublications.map((pub, idx) => {
+              const isExpanded = expandedCitations.has(pub.id);
+              const venue = pub.journal || pub.conference || '';
+              const href = pub.doi ? `https://doi.org/${pub.doi}` : pub.url;
+              const activeFormat: CitationFormat = citationFormats[pub.id] ?? 'apa';
+              const apaCopied = copiedKey === `${pub.id}:apa`;
+              const formatCopied = copiedKey === `${pub.id}:${activeFormat}`;
 
-                return (
-                  <article key={pub.id} className="surface-card p-5 sm:p-6 space-y-3">
-                    {/* Metadata & Multi-Theme Tags Row */}
-                    <div className="flex flex-wrap items-center gap-1.5 font-mono-tech text-xs">
-                      <span
-                        className="px-2 py-0.5 rounded font-semibold"
-                        style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-                      >
-                        {pub.year}
-                      </span>
-                      <span
-                        className="px-2 py-0.5 rounded font-semibold uppercase"
-                        style={typeBadgeStyle}
-                      >
-                        {pub.type}
-                      </span>
-                      {pub.themes.map((topic) => {
-                        const isSelected = selectedTopics.has(topic);
-                        return (
-                          <button
-                            key={topic}
-                            type="button"
-                            onClick={() => handleTopicToggle(topic)}
-                            className="px-2.5 py-0.5 rounded-full transition-colors"
-                            style={{
-                              background: isSelected ? 'var(--accent)' : 'var(--bg-surface-alt)',
-                              color: isSelected ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                            }}
-                          >
-                            {topic}
-                          </button>
-                        );
-                      })}
+              return (
+                <article
+                  key={pub.id}
+                  className={`filter-enter ${
+                    isTiles ? 'p-5' : 'py-5'
+                  } grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-5 items-start`}
+                  style={{
+                    ...(isTiles
+                      ? {
+                          background: 'var(--bg-surface)',
+                          borderLeft: '3px solid var(--pounamu)',
+                        }
+                      : {
+                          borderBottom: '1px solid var(--border-subtle)',
+                        }),
+                    animationDelay: `${Math.min(idx, 6) * 24}ms`,
+                  }}
+                >
+                  {/* Left Column: Year & Type */}
+                  <div className="flex items-baseline gap-3 md:block md:col-span-2 md:pt-0.5">
+                    <div
+                      className="metro-light text-2xl sm:text-3xl leading-none"
+                      style={{ color: 'var(--pounamu)' }}
+                    >
+                      {pub.year}
                     </div>
+                    <div
+                      className="font-mono-tech text-[11px] uppercase tracking-wider md:mt-1"
+                      style={{ color: 'var(--ink-muted)' }}
+                    >
+                      {pub.type}
+                    </div>
+                  </div>
 
-                    {/* Title */}
-                    {pub.doi || pub.url ? (
+                  {/* Right Column: Title, Metadata, Summary & Quiet Text Actions */}
+                  <div className="md:col-span-10 space-y-2">
+                    {href ? (
                       <a
-                        href={pub.doi ? `https://doi.org/${pub.doi}` : pub.url}
+                        href={href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-display text-base sm:text-lg font-semibold leading-snug block no-underline hover:underline underline-offset-4 transition-colors"
+                        className="text-base sm:text-[17px] font-semibold leading-snug tracking-tight block no-underline hover:underline underline-offset-4"
                         style={{ color: 'var(--ink-primary)' }}
                       >
                         {pub.title}
                       </a>
                     ) : (
                       <h3
-                        className="font-display text-base sm:text-lg font-semibold leading-snug m-0"
+                        className="text-base sm:text-[17px] font-semibold leading-snug tracking-tight m-0"
                         style={{ color: 'var(--ink-primary)' }}
                       >
                         {pub.title}
                       </h3>
                     )}
 
-                    {/* Authors & Venue */}
-                    <div className="space-y-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
-                      <div className="flex items-start gap-2">
-                        <Users className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                        <span>{pub.authors.join(', ')}</span>
-                      </div>
-                      {(pub.journal || pub.conference) && (
-                        <div className="flex items-start gap-2">
-                          <FileText className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                          <span className="italic">
-                            {pub.journal || pub.conference}
-                            {pub.volume && `, ${pub.volume}`}
-                            {pub.pages && `, pp. ${pub.pages}`}
-                          </span>
-                        </div>
+                    <div className="text-xs leading-relaxed" style={{ color: 'var(--ink-muted)' }}>
+                      <span>{pub.authors.join(', ')}</span>
+                      {venue && (
+                        <>
+                          {' · '}
+                          <em style={{ color: 'var(--ink-secondary)' }}>
+                            {venue}
+                            {pub.volume ? `, ${pub.volume}` : ''}
+                            {pub.pages ? `, pp. ${pub.pages}` : ''}
+                          </em>
+                        </>
                       )}
                     </div>
 
-                    {/* Short Summary */}
                     {pub.summary && (
-                      <p className="text-xs sm:text-sm leading-relaxed m-0" style={{ color: 'var(--ink-secondary)' }}>
+                      <p
+                        className="text-xs sm:text-[13px] leading-relaxed m-0 max-w-3xl"
+                        style={{ color: 'var(--ink-secondary)' }}
+                      >
                         {pub.summary}
                       </p>
                     )}
 
-                    {/* Bottom Action Row */}
-                    <div
-                      className="pt-3 flex flex-wrap items-center justify-between gap-3"
-                      style={{ borderTop: '1px solid var(--border-subtle)' }}
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
+                    {/* Inline Pure-Text Actions Row */}
+                    <div className="pt-1.5 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5 text-xs">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                         <button
                           type="button"
                           onClick={() => toggleCitationBox(pub.id)}
-                          className="inline-flex items-center gap-1 font-mono-tech text-xs transition-colors"
-                          style={{ color: 'var(--ink-muted)', background: 'transparent' }}
+                          className="metro-action-link font-semibold uppercase tracking-[0.12em]"
+                          style={{
+                            color: isExpanded ? 'var(--pounamu)' : 'var(--ink-muted)',
+                          }}
                         >
-                          {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                          <span>{isExpanded ? 'Hide citations' : 'Show citations'}</span>
+                          {isExpanded ? 'hide cite −' : 'cite +'}
                         </button>
-
-                        <span style={{ color: 'var(--border-strong)' }} aria-hidden="true">
-                          ·
-                        </span>
 
                         <button
                           type="button"
                           onClick={() => handleCopyCitation(pub, 'apa')}
-                          className="inline-flex items-center gap-1 font-mono-tech text-xs px-2 py-0.5 rounded transition-colors hover:opacity-85"
+                          className="metro-action-link uppercase tracking-[0.12em]"
                           style={{
-                            border: '1px solid var(--border-subtle)',
-                            color: copiedKey === `${pub.id}:apa` ? 'var(--accent)' : 'var(--ink-secondary)',
-                            background: copiedKey === `${pub.id}:apa` ? 'var(--accent-soft)' : 'var(--bg-page)',
+                            color: apaCopied ? 'var(--pounamu)' : 'var(--ink-muted)',
                           }}
                         >
-                          {copiedKey === `${pub.id}:apa` ? (
-                            <>
-                              <Check className="w-3 h-3" />
-                              <span>Copied APA</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              <span>Copy APA</span>
-                            </>
-                          )}
+                          {apaCopied ? 'copied apa ✓' : 'copy apa'}
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleDownloadSingle(pub, 'bib')}
                           title={`Download BibTeX (.bib) for "${pub.title}"`}
-                          className="inline-flex items-center gap-1 font-mono-tech text-xs px-2 py-0.5 rounded transition-colors hover:opacity-85"
-                          style={{
-                            border: '1px solid var(--border-subtle)',
-                            color: 'var(--ink-secondary)',
-                            background: 'var(--bg-page)',
-                          }}
+                          className="metro-action-link font-mono-tech"
                         >
-                          <Download className="w-3 h-3" />
-                          <span>.bib</span>
+                          .bib
                         </button>
 
                         <button
                           type="button"
                           onClick={() => handleDownloadSingle(pub, 'ris')}
                           title={`Download RIS (.ris) for "${pub.title}"`}
-                          className="inline-flex items-center gap-1 font-mono-tech text-xs px-2 py-0.5 rounded transition-colors hover:opacity-85"
-                          style={{
-                            border: '1px solid var(--border-subtle)',
-                            color: 'var(--ink-secondary)',
-                            background: 'var(--bg-page)',
-                          }}
+                          className="metro-action-link font-mono-tech"
                         >
-                          <Download className="w-3 h-3" />
-                          <span>.ris</span>
+                          .ris
                         </button>
                       </div>
 
-                      {(pub.doi || pub.url) && (
-                        <div className="flex items-center gap-4 text-xs font-semibold">
-                          {pub.doi && (
-                            <a
-                              href={`https://doi.org/${pub.doi}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 no-underline hover:underline underline-offset-4"
-                              style={{ color: 'var(--accent)' }}
-                            >
-                              DOI
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          )}
-                          {pub.url && (
-                            <a
-                              href={pub.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 no-underline hover:underline underline-offset-4"
-                              style={{ color: 'var(--accent)' }}
-                            >
-                              {pub.url.includes('scholar.google') ? 'Google Scholar' : 'Full Text'}
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          )}
-                        </div>
-                      )}
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        {pub.doi && (
+                          <a
+                            href={`https://doi.org/${pub.doi}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="metro-action-link font-bold uppercase tracking-[0.12em]"
+                            style={{ color: 'var(--pounamu)' }}
+                          >
+                            DOI ↗
+                          </a>
+                        )}
+                        {pub.url && (
+                          <a
+                            href={pub.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="metro-action-link font-bold uppercase tracking-[0.12em]"
+                            style={{ color: 'var(--pounamu)' }}
+                          >
+                            {pub.url.includes('scholar.google') ? 'Google Scholar ↗' : 'Full text ↗'}
+                          </a>
+                        )}
+                      </div>
                     </div>
 
-                    {/* Expandable Multi-Format Citation Drawer (APA / BibTeX / RIS) */}
-                    {isExpanded && (() => {
-                      const activeFormat: CitationFormat = citationFormats[pub.id] ?? 'apa';
-                      const formatCopied = copiedKey === `${pub.id}:${activeFormat}`;
-                      const citationText = getCitationText(pub, activeFormat);
-                      const formatTabs: Array<{ value: CitationFormat; label: string }> = [
-                        { value: 'apa', label: 'APA' },
-                        { value: 'bibtex', label: 'BibTeX' },
-                        { value: 'ris', label: 'RIS' },
-                      ];
-
-                      return (
-                        <div
-                          className="p-3.5 rounded-lg text-xs sm:text-sm leading-relaxed space-y-2.5"
-                          style={{
-                            background: 'var(--bg-page)',
-                            border: '1px solid var(--border-subtle)',
-                            color: 'var(--ink-secondary)',
-                          }}
-                        >
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div
-                              className="inline-flex items-center gap-1"
-                              role="tablist"
-                              aria-label={`Citation formats for ${pub.title}`}
-                            >
-                              {formatTabs.map((tab) => {
-                                const selected = activeFormat === tab.value;
-                                return (
-                                  <button
-                                    key={tab.value}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={selected}
-                                    onClick={() =>
-                                      setCitationFormats((prev) => ({
-                                        ...prev,
-                                        [pub.id]: tab.value,
-                                      }))
-                                    }
-                                    className="font-mono-tech text-[11px] uppercase tracking-wider px-2.5 py-1 rounded transition-colors"
-                                    style={{
-                                      background: selected ? 'var(--accent-soft)' : 'transparent',
-                                      color: selected ? 'var(--accent)' : 'var(--ink-muted)',
-                                      fontWeight: selected ? 600 : 500,
-                                    }}
-                                  >
-                                    {tab.label}
-                                  </button>
-                                );
-                              })}
-                            </div>
-
-                            <div className="inline-flex items-center gap-1.5">
+                    {/* Expandable Sharp Metro Citation Drawer */}
+                    {isExpanded && (
+                      <div
+                        className="drawer-enter mt-2.5 p-4 space-y-2.5"
+                        style={{
+                          background: isTiles ? 'var(--bg-surface-2)' : 'var(--bg-surface)',
+                          borderLeft: '2px solid var(--pounamu)',
+                        }}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div
+                            className="flex items-baseline gap-5"
+                            role="tablist"
+                            aria-label={`Citation formats for ${pub.title}`}
+                          >
+                            {(['apa', 'bibtex', 'ris'] as CitationFormat[]).map((fmt) => (
                               <button
+                                key={fmt}
                                 type="button"
-                                onClick={() => handleCopyCitation(pub, activeFormat)}
-                                className="inline-flex items-center gap-1 font-mono-tech text-[11px] px-2.5 py-1 rounded transition-colors"
-                                style={{
-                                  border: '1px solid var(--border-subtle)',
-                                  color: formatCopied ? 'var(--accent)' : 'var(--ink-secondary)',
-                                  background: formatCopied ? 'var(--accent-soft)' : 'var(--bg-surface)',
-                                }}
+                                role="tab"
+                                aria-selected={activeFormat === fmt}
+                                onClick={() =>
+                                  setCitationFormats((prev) => ({
+                                    ...prev,
+                                    [pub.id]: fmt,
+                                  }))
+                                }
+                                className={`metro-text-filter ${
+                                  activeFormat === fmt ? 'is-active' : ''
+                                }`}
+                                style={{ fontSize: '12px' }}
                               >
-                                {formatCopied ? (
-                                  <>
-                                    <Check className="w-3 h-3" />
-                                    <span>Copied</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy className="w-3 h-3" />
-                                    <span>Copy</span>
-                                  </>
-                                )}
+                                {fmt}
                               </button>
-
-                              {activeFormat !== 'apa' && (
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleDownloadSingle(pub, activeFormat === 'bibtex' ? 'bib' : 'ris')
-                                  }
-                                  className="inline-flex items-center gap-1 font-mono-tech text-[11px] px-2.5 py-1 rounded transition-colors"
-                                  style={{
-                                    border: '1px solid var(--border-subtle)',
-                                    color: 'var(--accent)',
-                                    background: 'var(--accent-soft)',
-                                  }}
-                                >
-                                  <Download className="w-3 h-3" />
-                                  <span>Download .{activeFormat === 'bibtex' ? 'bib' : 'ris'}</span>
-                                </button>
-                              )}
-                            </div>
+                            ))}
                           </div>
 
-                          {activeFormat === 'apa' ? (
-                            <p className="m-0">{citationText}</p>
-                          ) : (
-                            <pre
-                              className="m-0 font-mono-tech text-[11px] sm:text-xs leading-relaxed overflow-x-auto thin-scroll p-2.5 rounded"
-                              style={{
-                                background: 'var(--bg-surface-alt)',
-                                color: 'var(--ink-primary)',
-                              }}
+                          <div className="flex items-center gap-4 text-xs">
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCitation(pub, activeFormat)}
+                              className="metro-action-link font-bold uppercase tracking-[0.14em]"
+                              style={{ color: 'var(--pounamu)' }}
                             >
-                              <code>{citationText}</code>
-                            </pre>
-                          )}
+                              {formatCopied ? 'copied ✓' : 'copy'}
+                            </button>
+                            {activeFormat !== 'apa' && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleDownloadSingle(
+                                    pub,
+                                    activeFormat === 'bibtex' ? 'bib' : 'ris'
+                                  )
+                                }
+                                className="metro-action-link font-mono-tech"
+                                style={{ color: 'var(--ink-secondary)' }}
+                              >
+                                download .{activeFormat === 'bibtex' ? 'bib' : 'ris'}
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      );
-                    })()}
-                  </article>
-                );
-              })}
-            </div>
 
-            {currentPage < totalPages && (
-              <div className="flex justify-center pt-8">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                  className="glint-surface px-7 py-3 text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5"
-                  style={{
-                    background: 'var(--accent)',
-                    color: 'var(--accent-ink)',
-                  }}
-                >
-                  Load More Publications ({filteredPublications.length - currentPublications.length} remaining)
-                </button>
-              </div>
-            )}
+                        {activeFormat === 'apa' ? (
+                          <p
+                            className="text-xs leading-relaxed m-0"
+                            style={{ color: 'var(--ink-secondary)' }}
+                          >
+                            {getCitationText(pub, 'apa')}
+                          </p>
+                        ) : (
+                          <pre
+                            className="font-mono-tech text-[11px] leading-relaxed m-0 overflow-x-auto no-scrollbar"
+                            style={{ color: 'var(--ink-secondary)' }}
+                          >
+                            <code>{getCitationText(pub, activeFormat)}</code>
+                          </pre>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </>
         )}
       </div>
+
+      {/* 4. Progressive Load More */}
+      {currentPage < totalPages && remaining > 0 && (
+        <div className="pt-1 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+            className={
+              isTiles
+                ? 'metro-press px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] border-0'
+                : 'metro-action-link text-xs font-bold uppercase tracking-[0.16em]'
+            }
+            style={
+              isTiles
+                ? { background: 'var(--pounamu-block)', color: '#ffffff' }
+                : { color: 'var(--pounamu)' }
+            }
+          >
+            load more outputs ({remaining} remaining) ↓
+          </button>
+          <span className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
+            {currentPublications.length} / {filteredPublications.length}
+          </span>
+        </div>
+      )}
     </div>
   );
 }

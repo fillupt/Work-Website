@@ -3,263 +3,227 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { Menu, X } from 'lucide-react';
 import { useTheme } from '@/app/providers/ThemeProvider';
-
-const NAV_ITEMS = [
-  { href: '/#research', id: 'research', label: 'Research' },
-  { href: '/#teaching', id: 'teaching', label: 'Teaching' },
-  { href: '/#advisory', id: 'advisory', label: 'Advisory' },
-  { href: '/#publications', id: 'publications', label: 'Publications' },
-  { href: '/#contact', id: 'contact', label: 'Contact' },
-];
+import {
+  PANORAMA_PANELS,
+  PANORAMA_ACTIVE_EVENT,
+  PanoramaPanelId,
+  navigateToPanoramaPanel,
+} from '@/app/lib/contactIntent';
 
 export default function Header() {
   const pathname = usePathname();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { lens, setLens } = useTheme();
-  const [activeSection, setActiveSection] = useState<string>('');
-  const pupilRef = useRef<SVGGElement | null>(null);
+  const { lens, setLens, layoutMode, setLayoutMode } = useTheme();
+  const [activePanel, setActivePanel] = useState<PanoramaPanelId>('profile');
+  const navRef = useRef<HTMLElement | null>(null);
 
-  // Scroll spy for homepage sections
+  const isHome = pathname === '/';
+
+  // Keep active pivot synced with homepage horizontal panorama
   useEffect(() => {
-    if (pathname !== '/') {
-      return;
-    }
+    if (!isHome) return;
 
-    const handleScroll = () => {
-      if (window.scrollY < 100) {
-        setActiveSection('/');
-        return;
-      }
-
-      let current = '';
-      for (const item of NAV_ITEMS) {
-        const element = document.getElementById(item.id);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= window.innerHeight * 0.45) {
-            current = item.href;
-          }
-        }
-      }
-      if (current) {
-        setActiveSection(current);
+    const handleActiveChanged = (event: Event) => {
+      const custom = event as CustomEvent<PanoramaPanelId>;
+      if (custom.detail) {
+        setActivePanel(custom.detail);
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    const timer = window.setTimeout(handleScroll, 100);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.clearTimeout(timer);
-    };
-  }, [pathname]);
+    window.addEventListener(PANORAMA_ACTIVE_EVENT, handleActiveChanged);
+    return () => window.removeEventListener(PANORAMA_ACTIVE_EVENT, handleActiveChanged);
+  }, [isHome]);
 
-  // Tasteful gaze-tracking iris in Darkroom (Lens 2)
+  // Keep active pivot gently scrolled into view on narrow phone viewports
   useEffect(() => {
-    if (lens !== '2') return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const pupil = pupilRef.current;
-      if (!pupil) return;
-      const dx = Math.max(-2.6, Math.min(2.6, (e.clientX / window.innerWidth - 0.15) * 3.8));
-      const dy = Math.max(-2.0, Math.min(2.0, (e.clientY / window.innerHeight - 0.08) * 2.8));
-      pupil.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
-    };
-
-    window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    return () => window.removeEventListener('pointermove', handlePointerMove);
-  }, [lens]);
-
-  const isActive = (href: string) => {
-    if (pathname !== '/') {
-      return pathname === href || (href === '/#publications' && pathname === '/publications/');
+    const nav = navRef.current;
+    if (!nav) return;
+    const targetId = !isHome && pathname.startsWith('/publications') ? 'outputs' : activePanel;
+    const activeBtn = nav.querySelector(`[data-pivot="${targetId}"]`) as HTMLElement | null;
+    if (activeBtn && nav.scrollWidth > nav.clientWidth) {
+      nav.scrollTo({ left: Math.max(0, activeBtn.offsetLeft - 20), behavior: 'smooth' });
     }
-    return activeSection === href;
-  };
+  }, [activePanel, isHome, pathname]);
 
-  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (pathname === '/') {
-      e.preventDefault();
-      if (window.location.hash) {
-        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+  const isPivotActive = (panel: PanoramaPanelId): boolean => {
+    if (isHome) return activePanel === panel;
+    if (panel === 'outputs' && pathname.startsWith('/publications')) return true;
+    return false;
   };
 
   return (
-    <header
-      className="sticky top-0 z-50 backdrop-blur-md transition-colors duration-300"
-      style={{
-        backgroundColor: 'var(--bg-header)',
-        borderBottom: '1px solid var(--border-subtle)',
-      }}
-    >
-      <nav className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8" aria-label="Primary">
-        <div className="flex items-center justify-between h-16 gap-3">
-          {/* Brand Mark: Editorial Monogram (Lens 1) / Gaze-Tracking Eye (Lens 2) */}
-          <Link
-            href="/"
-            onClick={handleHomeClick}
-            className="flex items-center gap-2.5 min-w-0 group no-underline"
-            style={{ color: 'var(--ink-primary)' }}
-          >
+    <header className="relative z-30 pt-6 pb-2 transition-colors duration-300">
+      <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-10">
+        {/* Top Micro-Kicker Row + Icon-Only Layout & Theme Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.2em]">
             <span
-              className="only-lens-1 w-9 h-9 rounded-full flex items-center justify-center font-display font-semibold text-sm shrink-0 transition-transform group-hover:scale-105"
-              style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+              className="w-2 h-2 inline-block shrink-0"
+              style={{ background: 'var(--pounamu)' }}
               aria-hidden="true"
-            >
-              PT
-            </span>
+            />
+            <span style={{ color: 'var(--pounamu)' }}>VIRTUAL EYES LAB</span>
             <span
-              className="only-lens-2 w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: 'var(--accent-soft)', border: '1px solid var(--border-subtle)' }}
-              aria-hidden="true"
+              className="hidden sm:inline font-normal"
+              style={{ color: 'var(--ink-muted)' }}
             >
-              <svg width="24" height="24" viewBox="0 0 28 28" fill="none">
-                <g className="eye-lid-anim">
-                  <path
-                    d="M3 14C6 8.5 10.2 6.5 14 6.5C17.8 6.5 22 8.5 25 14C22 19.5 17.8 21.5 14 21.5C10.2 21.5 6 19.5 3 14Z"
-                    stroke="#3ec4ae"
-                    strokeWidth="1.6"
-                  />
-                  <g ref={pupilRef} style={{ transition: 'transform 0.08s ease-out' }}>
-                    <circle cx="14" cy="14" r="4.2" fill="#3ec4ae" opacity="0.28" />
-                    <circle cx="14" cy="14" r="2.5" fill="#3ec4ae" />
-                    <circle cx="15.1" cy="12.9" r="0.8" fill="#eef4f2" />
-                  </g>
-                </g>
-              </svg>
+              · UNIVERSITY OF AUCKLAND
             </span>
-
-            <div className="min-w-0">
-              <div className="font-display font-semibold text-sm sm:text-base leading-tight truncate">
-                Philip Turnbull
-              </div>
-              <div
-                className="font-mono-tech text-xs leading-tight hidden sm:block truncate"
-                style={{ color: 'var(--ink-muted)' }}
-              >
-                A/Prof · Optometry &amp; Vision Science
-              </div>
-            </div>
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1 text-sm font-medium shrink-0">
-            {NAV_ITEMS.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="px-3 py-1.5 rounded-md transition-colors no-underline"
-                  style={{
-                    color: active ? 'var(--accent)' : 'var(--ink-secondary)',
-                    backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
-                    fontWeight: active ? 600 : 500,
-                  }}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
           </div>
 
-          {/* Right Controls: "1 Monograph OR 2 Darkroom" Switcher + Mobile Menu */}
-          <div className="flex items-center gap-2 shrink-0">
-            <div
-              className="phoropter-toggle"
-              role="group"
-              aria-label="Switch site design: 1 Monograph or 2 Darkroom"
-            >
+          {/* Minimal Metro Icon Controls: Editorial / Tiles | Daylight / Darkroom */}
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="inline-flex items-center gap-1.5" role="group" aria-label="Switch layout style">
               <button
                 type="button"
-                className={`phoropter-btn ${lens === '1' ? 'active' : ''}`}
-                onClick={() => setLens('1')}
-                aria-pressed={lens === '1'}
-                title="Switch to 1 · Monograph (light editorial)"
+                onClick={() => setLayoutMode('editorial')}
+                className={`metro-icon-btn ${layoutMode === 'editorial' ? 'is-active' : ''}`}
+                title="Editorial layout"
+                aria-label="Editorial layout"
+                aria-pressed={layoutMode === 'editorial'}
               >
-                <span className="font-mono-tech">1</span>
-                <span className="hidden sm:inline font-normal opacity-95">Monograph</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <line x1="1" y1="3.5" x2="15" y2="3.5" stroke="currentColor" strokeWidth="1.6" />
+                  <line x1="1" y1="8" x2="11" y2="8" stroke="currentColor" strokeWidth="1.6" />
+                  <line x1="1" y1="12.5" x2="13.5" y2="12.5" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
               </button>
-              <span className="phoropter-or" aria-hidden="true">
-                OR
-              </span>
               <button
                 type="button"
-                className={`phoropter-btn ${lens === '2' ? 'active' : ''}`}
-                onClick={() => setLens('2')}
-                aria-pressed={lens === '2'}
-                title="Switch to 2 · Darkroom (dark optical lab)"
+                onClick={() => setLayoutMode('tiles')}
+                className={`metro-icon-btn ${layoutMode === 'tiles' ? 'is-active' : ''}`}
+                title="Tiles layout"
+                aria-label="Tiles layout"
+                aria-pressed={layoutMode === 'tiles'}
               >
-                <span className="font-mono-tech">2</span>
-                <span className="hidden sm:inline font-normal opacity-95">Darkroom</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="13" height="5.5" fill="currentColor" />
+                  <rect x="1.5" y="9" width="5.5" height="5.5" fill="currentColor" />
+                  <rect x="9" y="9" width="5.5" height="5.5" fill="currentColor" />
+                </svg>
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setIsMenuOpen((prev) => !prev)}
-              className="md:hidden p-2 rounded-lg transition-colors"
-              style={{
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--ink-primary)',
-                background: 'transparent',
-              }}
-              aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+            <span
+              aria-hidden="true"
+              className="inline-block w-px h-3.5"
+              style={{ background: 'var(--border-strong)' }}
+            />
+
+            <div className="inline-flex items-center gap-1.5" role="group" aria-label="Switch colour theme">
+              <button
+                type="button"
+                onClick={() => setLens('1')}
+                className={`metro-icon-btn ${lens === '1' ? 'is-active' : ''}`}
+                title="Daylight theme"
+                aria-label="Daylight theme"
+                aria-pressed={lens === '1'}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="8" r="3" stroke="currentColor" strokeWidth="1.5" />
+                  <path
+                    d="M8 1.2V3M8 13V14.8M1.2 8H3M13 8H14.8M3.2 3.2L4.5 4.5M11.5 11.5L12.8 12.8M12.8 3.2L11.5 4.5M4.5 11.5L3.2 12.8"
+                    stroke="currentColor"
+                    strokeWidth="1.4"
+                    strokeLinecap="square"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLens('2')}
+                className={`metro-icon-btn ${lens === '2' ? 'is-active' : ''}`}
+                title="Darkroom theme"
+                aria-label="Darkroom theme"
+                aria-pressed={lens === '2'}
+              >
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path
+                    d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.8 5.8 0 1 0 7.3 7.3Z"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinejoin="miter"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
-        {isMenuOpen && (
-          <div
-            className="md:hidden pb-4 pt-2"
-            style={{ borderTop: '1px solid var(--border-subtle)' }}
-          >
-            <div className="flex flex-col gap-1 text-sm font-medium">
-              <Link
-                href="/"
-                onClick={(e) => {
-                  handleHomeClick(e);
-                  setIsMenuOpen(false);
-                }}
-                className="px-3 py-2 rounded-md no-underline"
+        {/* Anchored, Never-Clipped Panorama Masthead Name */}
+        <div className="mt-3">
+          {isHome ? (
+            <h1 className="m-0">
+              <button
+                type="button"
+                onClick={() => navigateToPanoramaPanel('profile')}
+                className="metro-light bg-transparent border-0 p-0 text-left leading-[0.98] tracking-[-0.035em] cursor-pointer"
                 style={{
-                  color: isActive('/') ? 'var(--accent)' : 'var(--ink-primary)',
-                  backgroundColor: isActive('/') ? 'var(--accent-soft)' : 'transparent',
+                  fontSize: 'clamp(36px, 5vw, 56px)',
+                  color: 'var(--ink-primary)',
                 }}
+                title="Return to Profile"
               >
-                Home
+                philip turnbull
+              </button>
+            </h1>
+          ) : (
+            <Link
+              href="/"
+              className="metro-light inline-block no-underline leading-[0.98] tracking-[-0.035em]"
+              style={{
+                fontSize: 'clamp(36px, 5vw, 56px)',
+                color: 'var(--ink-primary)',
+              }}
+            >
+              philip turnbull
+            </Link>
+          )}
+        </div>
+
+        {/* Pure Metro Horizontal Pivot Strip (No scrollbars, no grey border line — pure opacity) */}
+        <nav
+          ref={navRef}
+          className="no-scrollbar mt-3 flex items-baseline gap-6 sm:gap-9 overflow-x-auto"
+          role={isHome ? 'tablist' : undefined}
+          aria-label="Primary sections"
+        >
+          {PANORAMA_PANELS.map((panel) => {
+            const active = isPivotActive(panel);
+            if (isHome) {
+              return (
+                <button
+                  key={panel}
+                  type="button"
+                  role="tab"
+                  data-pivot={panel}
+                  aria-selected={active}
+                  onClick={() => navigateToPanoramaPanel(panel)}
+                  className={`pivot-tab metro-light text-2xl sm:text-[32px] tracking-[-0.025em] ${
+                    active ? 'is-current' : ''
+                  }`}
+                >
+                  {panel}
+                </button>
+              );
+            }
+
+            const href = panel === 'profile' ? '/' : `/#${panel}`;
+            return (
+              <Link
+                key={panel}
+                href={href}
+                data-pivot={panel}
+                className={`pivot-tab metro-light text-2xl sm:text-[32px] tracking-[-0.025em] ${
+                  active ? 'is-current' : ''
+                }`}
+              >
+                {panel}
               </Link>
-              {NAV_ITEMS.map((item) => {
-                const active = isActive(item.href);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsMenuOpen(false)}
-                    className="px-3 py-2 rounded-md no-underline"
-                    style={{
-                      color: active ? 'var(--accent)' : 'var(--ink-primary)',
-                      backgroundColor: active ? 'var(--accent-soft)' : 'transparent',
-                    }}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </nav>
+            );
+          })}
+        </nav>
+      </div>
     </header>
   );
 }

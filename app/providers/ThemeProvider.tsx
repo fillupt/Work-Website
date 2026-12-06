@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 
 export type Lens = '1' | '2';
+export type LayoutMode = 'editorial' | 'tiles';
 type Theme = 'light' | 'dark' | 'system';
 
 interface ThemeContextType {
@@ -12,6 +13,9 @@ interface ThemeContextType {
   setTheme: (theme: Theme) => void;
   isDark: boolean;
   isSwitching: boolean;
+  layoutMode: LayoutMode;
+  setLayoutMode: (mode: LayoutMode) => void;
+  isMorphing: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -22,7 +26,7 @@ function getSystemPreferredLens(): Lens {
       return window.matchMedia('(prefers-color-scheme: dark)').matches ? '2' : '1';
     }
   } catch {
-    // Fallback to light (Monograph) when matchMedia is unavailable
+    // Fallback to Daylight when matchMedia is unavailable
   }
   return '1';
 }
@@ -48,6 +52,18 @@ function readInitialLensState(): { lens: Lens; explicit: boolean } {
   return { lens: getSystemPreferredLens(), explicit: false };
 }
 
+function readInitialLayoutMode(): LayoutMode {
+  try {
+    const saved = localStorage.getItem('layout-mode');
+    if (saved === 'editorial' || saved === 'tiles') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return 'editorial';
+}
+
 function applyLensToDocument(lens: Lens) {
   const html = document.documentElement;
   const shouldBeDark = lens === '2';
@@ -60,19 +76,30 @@ function applyLensToDocument(lens: Lens) {
   html.style.colorScheme = shouldBeDark ? 'dark' : 'light';
 }
 
+function applyLayoutToDocument(mode: LayoutMode) {
+  document.documentElement.setAttribute('data-layout', mode);
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [lens, setLensState] = useState<Lens>('1');
   const [hasExplicitPreference, setHasExplicitPreference] = useState(false);
   const [isSwitching, setIsSwitching] = useState(false);
+  const [layoutMode, setLayoutModeState] = useState<LayoutMode>('editorial');
+  const [isMorphing, setIsMorphing] = useState(false);
+
   const switchTimerRef = useRef<number | null>(null);
+  const morphTimerRef = useRef<number | null>(null);
 
   // Sync client state with the anti-FOUC <head> script & live OS theme changes
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
-      const initial = readInitialLensState();
-      applyLensToDocument(initial.lens);
-      setLensState(initial.lens);
-      setHasExplicitPreference(initial.explicit);
+      const initialLens = readInitialLensState();
+      const initialLayout = readInitialLayoutMode();
+      applyLensToDocument(initialLens.lens);
+      applyLayoutToDocument(initialLayout);
+      setLensState(initialLens.lens);
+      setHasExplicitPreference(initialLens.explicit);
+      setLayoutModeState(initialLayout);
     });
 
     return () => window.cancelAnimationFrame(rafId);
@@ -122,20 +149,55 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       window.clearTimeout(switchTimerRef.current);
     }
     setIsSwitching(true);
+    applyLensToDocument(nextLens);
+    setLensState(nextLens);
     switchTimerRef.current = window.setTimeout(() => {
-      applyLensToDocument(nextLens);
-      setLensState(nextLens);
-      switchTimerRef.current = window.setTimeout(() => {
-        setIsSwitching(false);
-      }, 70);
-    }, 120);
+      setIsSwitching(false);
+    }, 210);
   }, [lens]);
+
+  const setLayoutMode = useCallback((nextMode: LayoutMode) => {
+    try {
+      localStorage.setItem('layout-mode', nextMode);
+    } catch {
+      // Ignore storage errors
+    }
+
+    if (nextMode === layoutMode) {
+      applyLayoutToDocument(nextMode);
+      return;
+    }
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      applyLayoutToDocument(nextMode);
+      setLayoutModeState(nextMode);
+      return;
+    }
+
+    if (morphTimerRef.current) {
+      window.clearTimeout(morphTimerRef.current);
+    }
+
+    // Phase 1: crisp Metro turnstile recede
+    setIsMorphing(true);
+    morphTimerRef.current = window.setTimeout(() => {
+      applyLayoutToDocument(nextMode);
+      setLayoutModeState(nextMode);
+      // Phase 2: release morph so new layout feathers cleanly into focus
+      morphTimerRef.current = window.setTimeout(() => {
+        setIsMorphing(false);
+      }, 30);
+    }, 170);
+  }, [layoutMode]);
 
   useEffect(() => {
     return () => {
-      if (switchTimerRef.current) {
-        window.clearTimeout(switchTimerRef.current);
-      }
+      if (switchTimerRef.current) window.clearTimeout(switchTimerRef.current);
+      if (morphTimerRef.current) window.clearTimeout(morphTimerRef.current);
     };
   }, []);
 
@@ -160,7 +222,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme: Theme = hasExplicitPreference ? (isDark ? 'dark' : 'light') : 'system';
 
   return (
-    <ThemeContext.Provider value={{ lens, setLens, theme, setTheme, isDark, isSwitching }}>
+    <ThemeContext.Provider
+      value={{
+        lens,
+        setLens,
+        theme,
+        setTheme,
+        isDark,
+        isSwitching,
+        layoutMode,
+        setLayoutMode,
+        isMorphing,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

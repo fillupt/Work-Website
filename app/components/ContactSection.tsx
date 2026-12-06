@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Mail, MapPin, Phone, Send, CheckCircle } from 'lucide-react';
 import { CONTACT_SUBJECT_EVENT } from '@/app/lib/contactIntent';
 
 export default function ContactSection() {
@@ -92,89 +91,108 @@ export default function ContactSection() {
   };
 
   return (
-    <div className="surface-card p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
-      {/* Left Column: Direct Details & Map */}
+    <div id="contact" className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      {/* Left Column: Direct Details & Sharp Campus Map */}
       <div className="lg:col-span-5 space-y-6">
-        <div className="space-y-2.5">
-          <div className="font-mono-tech text-xs font-semibold tracking-wider" style={{ color: 'var(--accent)' }}>
-            <span className="only-lens-1">05 · CORRESPONDENCE</span>
-            <span className="only-lens-2">05 // DIRECT CONTACT</span>
+        <div className="metro-stagger space-y-1.5" style={{ '--stagger': 0 } as React.CSSProperties}>
+          <div
+            className="text-xs font-bold uppercase tracking-[0.18em]"
+            style={{ color: 'var(--pounamu)' }}
+          >
+            05 · CORRESPONDENCE
           </div>
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight m-0" style={{ color: 'var(--ink-primary)' }}>
-            Get in Touch
-          </h2>
-          <p className="text-sm sm:text-base leading-relaxed m-0" style={{ color: 'var(--ink-secondary)' }}>
-            For collaboration opportunities, supervision enquiries, or advisory and forensic optometry engagements, send a message or reach out directly.
+          <p className="text-sm leading-relaxed m-0" style={{ color: 'var(--ink-secondary)' }}>
+            For research collaborations, postgraduate supervision, clinical standards advisory, or forensic optometry engagements.
           </p>
         </div>
 
-        <div className="space-y-4 text-sm">
-          <div className="flex items-start gap-3.5">
+        <div
+          className="metro-stagger space-y-4 text-sm pt-4"
+          style={{ '--stagger': 1, borderTop: '1px solid var(--border-subtle)' } as React.CSSProperties}
+        >
+          <div>
             <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+              className="text-xs font-bold uppercase tracking-[0.16em]"
+              style={{ color: 'var(--ink-muted)' }}
             >
-              <Mail className="w-4 h-4" />
+              EMAIL
             </div>
-            <div>
-              <div className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
-                Email
-              </div>
-              <a
-                href="mailto:p.turnbull@auckland.ac.nz"
-                className="font-medium underline underline-offset-4 transition-opacity hover:opacity-80"
-                style={{ color: 'var(--accent)' }}
-              >
-                p.turnbull@auckland.ac.nz
-              </a>
-            </div>
+            <a
+              href="mailto:p.turnbull@auckland.ac.nz"
+              className="font-semibold no-underline hover:underline underline-offset-4"
+              style={{ color: 'var(--pounamu)' }}
+            >
+              p.turnbull@auckland.ac.nz
+            </a>
           </div>
 
-          <div className="flex items-start gap-3.5">
+          <div>
             <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+              className="text-xs font-bold uppercase tracking-[0.16em]"
+              style={{ color: 'var(--ink-muted)' }}
             >
-              <Phone className="w-4 h-4" />
+              TELEPHONE
             </div>
-            <div>
-              <div className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
-                Phone
-              </div>
-              <a
-                href="tel:+6493737599"
-                className="font-medium no-underline hover:underline underline-offset-4"
-                style={{ color: 'var(--ink-primary)' }}
-              >
-                +64 9 373 7599 Ext. 82352
-              </a>
-            </div>
+            <a
+              href="tel:+6493737599"
+              className="no-underline hover:underline underline-offset-4"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              +64 9 373 7599 Ext. 82352
+            </a>
           </div>
 
-          <div className="flex items-start gap-3.5">
+          <div>
             <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0"
-              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+              className="text-xs font-bold uppercase tracking-[0.16em]"
+              style={{ color: 'var(--ink-muted)' }}
             >
-              <MapPin className="w-4 h-4" />
+              OFFICE
             </div>
-            <div>
-              <div className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
-                Office Address
-              </div>
-              <p className="m-0 leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-                School of Optometry and Vision Science<br />
-                University of Auckland<br />
-                85 Park Road, Grafton, Auckland 1023
-              </p>
-            </div>
+            <p className="text-xs leading-relaxed mt-0.5 m-0" style={{ color: 'var(--ink-secondary)' }}>
+              School of Optometry and Vision Science
+              <br />
+              University of Auckland
+              <br />
+              85 Park Road, Grafton, Auckland 1023
+            </p>
+          </div>
+
+          <div className="pt-1 flex flex-wrap gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-[0.16em]">
+            <a
+              href="https://orcid.org/0000-0002-9892-2964"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="metro-action-link"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              ORCiD <span style={{ color: 'var(--pounamu)' }}>↗</span>
+            </a>
+            <a
+              href="https://virtualpatient.co.nz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="metro-action-link"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              Virtual Patient <span style={{ color: 'var(--pounamu)' }}>↗</span>
+            </a>
+            <a
+              href="https://focalpractice.netlify.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="metro-action-link"
+              style={{ color: 'var(--ink-primary)' }}
+            >
+              Focal Practice <span style={{ color: 'var(--pounamu)' }}>↗</span>
+            </a>
           </div>
         </div>
 
-        {/* Embedded Campus Map */}
+        {/* Sharp 0px Embedded Campus Map */}
         <div
-          className="relative w-full h-[210px] rounded-xl overflow-hidden"
-          style={{ border: '1px solid var(--border-subtle)' }}
+          className="metro-stagger relative w-full h-[200px] overflow-hidden"
+          style={{ '--stagger': 2, border: '1px solid var(--border-subtle)' } as React.CSSProperties}
         >
           <iframe
             title="University of Auckland School of Optometry and Vision Science location"
@@ -189,156 +207,140 @@ export default function ContactSection() {
         </div>
       </div>
 
-      {/* Right Column: Contact Form */}
-      <div className="lg:col-span-7 flex flex-col justify-center">
-        <h3 className="font-display text-xl sm:text-2xl font-semibold m-0 mb-5" style={{ color: 'var(--ink-primary)' }}>
-          Send a Message
-        </h3>
-
+      {/* Right Column: Flat Metro Contact Form */}
+      <div className="lg:col-span-7">
         {submitSuccess ? (
           <div
-            className="flex flex-col items-center justify-center py-12 px-6 text-center rounded-xl space-y-3"
+            className="drawer-enter p-8 space-y-2"
             style={{
-              background: 'var(--bg-page)',
-              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-surface)',
+              borderLeft: '3px solid var(--pounamu)',
             }}
           >
             <div
-              className="w-16 h-16 rounded-full flex items-center justify-center"
-              style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+              className="text-xs font-bold uppercase tracking-[0.18em]"
+              style={{ color: 'var(--pounamu)' }}
             >
-              <CheckCircle className="w-8 h-8" />
+              MESSAGE SENT
             </div>
-            <h4 className="font-display text-2xl font-semibold m-0" style={{ color: 'var(--ink-primary)' }}>
-              Message Sent
-            </h4>
-            <p className="text-sm m-0 max-w-sm" style={{ color: 'var(--ink-secondary)' }}>
-              Thank you for getting in touch. I will respond as soon as possible.
+            <h3 className="metro-semilight text-2xl m-0" style={{ color: 'var(--ink-primary)' }}>
+              Thank you for getting in touch
+            </h3>
+            <p className="text-sm m-0" style={{ color: 'var(--ink-secondary)' }}>
+              Your message has been sent and I will respond as soon as possible.
             </p>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <form
+            onSubmit={handleSubmit}
+            className="metro-stagger space-y-5"
+            style={{ '--stagger': 2 } as React.CSSProperties}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
-                <label htmlFor="name" className="block font-mono-tech text-xs mb-1.5" style={{ color: 'var(--ink-muted)' }}>
-                  Your Name *
+                <label
+                  htmlFor="name"
+                  className="block text-xs font-bold uppercase tracking-[0.16em] mb-1"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  NAME
                 </label>
                 <input
-                  type="text"
                   id="name"
                   name="name"
+                  type="text"
                   required
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Your name"
-                  className="w-full px-3.5 py-2.5 text-sm outline-none transition-colors"
-                  style={{
-                    background: 'var(--bg-page)',
-                    border: '1px solid var(--border-strong)',
-                    color: 'var(--ink-primary)',
-                    borderRadius: 'var(--radius-card)',
-                  }}
+                  className="metro-line-input w-full text-sm"
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block font-mono-tech text-xs mb-1.5" style={{ color: 'var(--ink-muted)' }}>
-                  Email *
+                <label
+                  htmlFor="email"
+                  className="block text-xs font-bold uppercase tracking-[0.16em] mb-1"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  EMAIL
                 </label>
                 <input
-                  type="email"
                   id="email"
                   name="email"
+                  type="email"
                   required
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="your.email@example.com"
-                  className="w-full px-3.5 py-2.5 text-sm outline-none transition-colors"
-                  style={{
-                    background: 'var(--bg-page)',
-                    border: '1px solid var(--border-strong)',
-                    color: 'var(--ink-primary)',
-                    borderRadius: 'var(--radius-card)',
-                  }}
+                  placeholder="you@example.com"
+                  className="metro-line-input w-full text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <label htmlFor="subject" className="block font-mono-tech text-xs m-0" style={{ color: 'var(--ink-muted)' }}>
-                  Subject *
+              <div className="flex items-baseline justify-between gap-2 mb-1">
+                <label
+                  htmlFor="subject"
+                  className="block text-xs font-bold uppercase tracking-[0.16em]"
+                  style={{ color: 'var(--ink-muted)' }}
+                >
+                  SUBJECT
                 </label>
                 {prefilledNote && (
                   <span
-                    className="font-mono-tech text-[11px] px-2 py-0.5 rounded-full"
-                    style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
+                    className="font-mono-tech text-[11px] uppercase"
+                    style={{ color: 'var(--pounamu)' }}
                   >
-                    Pre-filled · editable
+                    pre-filled
                   </span>
                 )}
               </div>
               <input
-                type="text"
                 id="subject"
                 name="subject"
+                type="text"
                 required
                 value={formData.subject}
                 onChange={handleChange}
-                placeholder="What's this about?"
-                className="w-full px-3.5 py-2.5 text-sm outline-none transition-colors"
-                style={{
-                  background: 'var(--bg-page)',
-                  border: '1px solid var(--border-strong)',
-                  color: 'var(--ink-primary)',
-                  borderRadius: 'var(--radius-card)',
-                }}
+                placeholder="Research, supervision, or advisory enquiry"
+                className="metro-line-input w-full text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="message" className="block font-mono-tech text-xs mb-1.5" style={{ color: 'var(--ink-muted)' }}>
-                Message *
+              <label
+                htmlFor="message"
+                className="block text-xs font-bold uppercase tracking-[0.16em] mb-1"
+                style={{ color: 'var(--ink-muted)' }}
+              >
+                MESSAGE
               </label>
               <textarea
                 id="message"
                 name="message"
-                required
                 rows={5}
+                required
                 value={formData.message}
                 onChange={handleChange}
-                placeholder="Your message…"
-                className="w-full px-3.5 py-2.5 text-sm outline-none resize-none transition-colors"
-                style={{
-                  background: 'var(--bg-page)',
-                  border: '1px solid var(--border-strong)',
-                  color: 'var(--ink-primary)',
-                  borderRadius: 'var(--radius-card)',
-                }}
+                placeholder="How can we work together?"
+                className="metro-line-input w-full text-sm resize-none"
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="glint-surface w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5 mt-1"
-              style={{
-                background: 'var(--accent)',
-                color: 'var(--accent-ink)',
-              }}
-            >
-              {isSubmitting ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                  <span>Sending…</span>
-                </>
-              ) : (
-                <>
-                  <Send className="w-4 h-4" />
-                  <span>Send Message</span>
-                </>
-              )}
-            </button>
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="metro-press px-6 py-2.5 text-xs font-bold uppercase tracking-[0.16em] border-0"
+                style={{
+                  background: 'var(--pounamu-block)',
+                  color: '#ffffff',
+                }}
+              >
+                {isSubmitting ? 'Sending…' : 'Send message →'}
+              </button>
+            </div>
           </form>
         )}
       </div>

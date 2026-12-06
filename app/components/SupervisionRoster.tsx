@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Search, Users, Mail } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
 import { navigateToContactWithSubject } from '@/app/lib/contactIntent';
+import { useTheme } from '@/app/providers/ThemeProvider';
 
-type DegreeFilter = 'All' | 'PhD' | 'Masters';
+type StatusFilter = 'All' | 'Current' | 'Alumni';
 
 interface Student {
   name: string;
@@ -30,196 +30,197 @@ const students: Student[] = [
 
 export const TOTAL_POSTGRADS_COUNT = students.length;
 
-export default function SupervisionRoster() {
-  const [activeDegree, setActiveDegree] = useState<DegreeFilter>('All');
+interface SupervisionRosterProps {
+  onContentChange?: () => void;
+}
+
+export default function SupervisionRoster({ onContentChange }: SupervisionRosterProps) {
+  const { layoutMode } = useTheme();
+  const isTiles = layoutMode === 'tiles';
+
+  const [activeStatus, setActiveStatus] = useState<StatusFilter>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const phdCount = students.filter((s) => s.degree === 'PhD').length;
-  const mastersCount = students.filter((s) => s.degree === 'Masters').length;
-
   const filteredStudents = students.filter((s) => {
-    const matchesDegree = activeDegree === 'All' || s.degree === activeDegree;
+    const matchesStatus = activeStatus === 'All' || s.status === activeStatus;
     const q = searchQuery.toLowerCase().trim();
     const matchesSearch =
       !q ||
       s.name.toLowerCase().includes(q) ||
       s.topic.toLowerCase().includes(q) ||
+      s.degree.toLowerCase().includes(q) ||
       s.status.toLowerCase().includes(q);
-    return matchesDegree && matchesSearch;
+    return matchesStatus && matchesSearch;
   });
 
-  const tabs: Array<{ value: DegreeFilter; label: string }> = [
-    { value: 'All', label: `All (${students.length})` },
-    { value: 'PhD', label: `PhD (${phdCount})` },
-    { value: 'Masters', label: `Masters (${mastersCount})` },
-  ];
+  useEffect(() => {
+    if (!onContentChange) return;
+    const id = window.requestAnimationFrame(onContentChange);
+    return () => window.cancelAnimationFrame(id);
+  }, [onContentChange, filteredStudents.length, layoutMode]);
 
   return (
-    <div className="space-y-6">
-      {/* Controls: Simplified Degree Tabs + Search */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
-        <div
-          className="flex flex-nowrap items-center gap-1.5 shrink-0"
-          role="tablist"
-          aria-label="Filter supervised students by degree"
-        >
-          {tabs.map((tab) => {
-            const isActive = activeDegree === tab.value;
+    <div className="space-y-4">
+      {/* Header + Pure Text-Only Filter Strip */}
+      <div className="metro-stagger flex flex-wrap items-end justify-between gap-3" style={{ '--stagger': 1 } as React.CSSProperties}>
+        <div>
+          <div
+            className="text-xs font-bold uppercase tracking-[0.18em]"
+            style={{ color: 'var(--pounamu)' }}
+          >
+            POSTGRADUATE SUPERVISION
+          </div>
+          <div className="text-xs mt-0.5" style={{ color: 'var(--ink-muted)' }}>
+            Current and completed PhD &amp; Masters researchers
+          </div>
+        </div>
+
+        <div className="flex items-baseline gap-5" role="tablist" aria-label="Filter supervised students">
+          {(['All', 'Current', 'Alumni'] as StatusFilter[]).map((status) => {
+            const isActive = activeStatus === status;
             return (
               <button
-                key={tab.value}
+                key={status}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                onClick={() => setActiveDegree(tab.value)}
-                className="whitespace-nowrap px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all"
-                style={{
-                  background: isActive ? 'var(--accent)' : 'var(--bg-surface-alt)',
-                  color: isActive ? 'var(--accent-ink)' : 'var(--ink-secondary)',
-                  border: isActive ? '1px solid var(--accent)' : '1px solid var(--border-subtle)',
-                }}
+                onClick={() => setActiveStatus(status)}
+                className={`metro-text-filter ${isActive ? 'is-active' : ''}`}
               >
-                {tab.label}
+                {status.toLowerCase()}
               </button>
             );
           })}
         </div>
-
-        <div className="relative w-full md:w-72">
-          <Search
-            className="h-4 w-4 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            style={{ color: 'var(--ink-muted)' }}
-          />
-          <input
-            type="text"
-            placeholder="Search students or topics…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 text-sm outline-none transition-colors"
-            style={{
-              background: 'var(--bg-page)',
-              border: '1px solid var(--border-strong)',
-              color: 'var(--ink-primary)',
-              borderRadius: 'var(--radius-card)',
-            }}
-          />
-        </div>
       </div>
 
-      {/* Students Grid */}
+      {/* Minimal Bottom-Hairline Search */}
+      <div className="metro-stagger max-w-xs" style={{ '--stagger': 1 } as React.CSSProperties}>
+        <input
+          type="text"
+          placeholder="search students or topics…"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          aria-label="Search supervised postgraduate students"
+          className="metro-line-input w-full text-xs"
+        />
+      </div>
+
+      {/* Students Stream: Hairline Ledger (Editorial) vs Modular Blocks (Tiles) */}
       {filteredStudents.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredStudents.map((student) => {
-            const isCurrent = student.status === 'Current';
-            return (
-              <div
-                key={student.name}
-                className="p-4 rounded-xl flex flex-col justify-between gap-2.5"
-                style={{
-                  background: 'var(--bg-page)',
-                  border: '1px solid var(--border-subtle)',
-                }}
-              >
-                <div className="space-y-1.5">
-                  <div className="flex items-start justify-between gap-2">
-                    <h4
-                      className="font-semibold text-sm leading-snug m-0"
-                      style={{ color: 'var(--ink-primary)' }}
-                    >
+        isTiles ? (
+          <div
+            className="metro-stagger grid grid-cols-1 sm:grid-cols-2 gap-3"
+            style={{ '--stagger': 2 } as React.CSSProperties}
+          >
+            {filteredStudents.map((student) => {
+              const isCurrent = student.status === 'Current';
+              return (
+                <div
+                  key={student.name}
+                  className="filter-enter p-4"
+                  style={{
+                    background: isCurrent ? 'var(--bg-surface-2)' : 'var(--bg-surface)',
+                    borderLeft: `3px solid ${isCurrent ? 'var(--pounamu)' : 'var(--border-strong)'}`,
+                  }}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h4 className="text-sm font-semibold m-0" style={{ color: 'var(--ink-primary)' }}>
                       {student.name}
                     </h4>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <span
-                        className="font-mono-tech text-xs px-2 py-0.5 rounded-full font-medium"
-                        style={{
-                          background: 'var(--bg-surface-alt)',
-                          color: 'var(--ink-secondary)',
-                        }}
-                      >
-                        {student.degree}
-                      </span>
-                      <span
-                        className="font-mono-tech text-xs px-2 py-0.5 rounded-full font-semibold"
-                        style={{
-                          background: isCurrent ? 'var(--accent-soft)' : 'var(--accent-2-soft)',
-                          color: isCurrent ? 'var(--accent)' : 'var(--accent-2)',
-                        }}
-                      >
-                        {student.status}
-                      </span>
-                    </div>
+                    <span
+                      className="font-mono-tech text-[11px] uppercase font-bold shrink-0"
+                      style={{ color: isCurrent ? 'var(--pounamu)' : 'var(--ink-muted)' }}
+                    >
+                      {student.degree} · {student.status}
+                    </span>
                   </div>
                   <p
-                    className="text-xs leading-relaxed m-0"
+                    className="text-xs leading-relaxed mt-1 m-0"
                     style={{ color: 'var(--ink-secondary)' }}
                   >
                     {student.topic}
                   </p>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            className="metro-stagger"
+            style={{ '--stagger': 2, borderTop: '1px solid var(--border-subtle)' } as React.CSSProperties}
+          >
+            {filteredStudents.map((student) => {
+              const isCurrent = student.status === 'Current';
+              return (
+                <div
+                  key={student.name}
+                  className="filter-enter py-3 grid grid-cols-1 sm:grid-cols-12 gap-1 sm:gap-4 items-baseline"
+                  style={{ borderBottom: '1px solid var(--border-subtle)' }}
+                >
+                  <div className="sm:col-span-4">
+                    <div className="text-sm font-semibold" style={{ color: 'var(--ink-primary)' }}>
+                      {student.name}
+                    </div>
+                    <div
+                      className="font-mono-tech text-[11px] uppercase"
+                      style={{ color: isCurrent ? 'var(--pounamu)' : 'var(--ink-muted)' }}
+                    >
+                      {student.degree} · {student.status}
+                    </div>
+                  </div>
+                  <div
+                    className="sm:col-span-8 text-xs leading-relaxed"
+                    style={{ color: 'var(--ink-secondary)' }}
+                  >
+                    {student.topic}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
       ) : (
-        <div
-          className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-xl"
-          style={{
-            background: 'var(--bg-page)',
-            border: '1px dashed var(--border-strong)',
-          }}
-        >
-          <Users className="w-7 h-7 mb-3" style={{ color: 'var(--ink-muted)' }} />
-          <p className="text-sm m-0 mb-3" style={{ color: 'var(--ink-secondary)' }}>
+        <div className="py-8 space-y-2">
+          <p className="text-xs m-0" style={{ color: 'var(--ink-secondary)' }}>
             No students matching &ldquo;{searchQuery}&rdquo;.
           </p>
           <button
             type="button"
             onClick={() => {
               setSearchQuery('');
-              setActiveDegree('All');
+              setActiveStatus('All');
             }}
-            className="px-4 py-1.5 text-xs font-semibold rounded-full"
-            style={{ background: 'var(--accent)', color: 'var(--accent-ink)' }}
+            className="metro-text-filter is-active"
           >
-            Clear search
+            clear search
           </button>
         </div>
       )}
 
-      {/* Supervision Recruitment CTA — Pre-fills Contact Form Subject */}
+      {/* Supervision Recruitment CTA — Glides smoothly to Contact with pre-filled subject */}
       <div
-        className="p-5 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
-        style={{
-          background: 'var(--bg-page)',
-          border: '1px solid var(--border-subtle)',
-        }}
+        className="metro-stagger pt-2 flex flex-wrap items-center justify-between gap-3"
+        style={{ '--stagger': 3 } as React.CSSProperties}
       >
-        <div className="flex items-start sm:items-center gap-3.5">
-          <div
-            className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-            style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-          >
-            <Mail className="w-4 h-4" />
-          </div>
-          <div>
-            <h4 className="font-display font-semibold text-base m-0" style={{ color: 'var(--ink-primary)' }}>
-              Interested in joining the team?
-            </h4>
-            <p className="text-xs sm:text-sm m-0 mt-0.5" style={{ color: 'var(--ink-secondary)' }}>
-              Available to supervise new Masters and PhD projects across digital health, eye tracking, clinical diagnostics, and equity.
-            </p>
-          </div>
-        </div>
+        <span className="text-xs" style={{ color: 'var(--ink-muted)' }}>
+          Available for new Masters &amp; PhD projects across digital health, eye tracking, clinical diagnostics, and equity.
+        </span>
         <button
           type="button"
           onClick={() => navigateToContactWithSubject('Postgraduate Supervision Enquiry')}
-          className="glint-surface shrink-0 inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-all hover:-translate-y-0.5"
-          style={{
-            background: 'var(--accent)',
-            color: 'var(--accent-ink)',
-          }}
+          className={
+            isTiles
+              ? 'metro-press px-4 py-2 text-xs font-bold uppercase tracking-[0.14em] border-0'
+              : 'metro-action-link text-xs font-bold uppercase tracking-[0.16em]'
+          }
+          style={
+            isTiles
+              ? { background: 'var(--pounamu-block)', color: '#ffffff' }
+              : { color: 'var(--pounamu)' }
+          }
         >
-          Enquire about Supervision →
+          supervision enquiry →
         </button>
       </div>
     </div>

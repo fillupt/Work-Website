@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
-import { Fraunces, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -10,14 +10,9 @@ import { ThemeProvider } from "./providers/ThemeProvider";
 import { DesignProvider } from "./providers/DesignProvider";
 import { buildAbsoluteUrl, getSiteUrl } from "./lib/site";
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  variable: "--font-fraunces",
-  display: "swap",
-});
-
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600", "700"],
   variable: "--font-jakarta",
   display: "swap",
 });
@@ -41,6 +36,7 @@ export const metadata: Metadata = {
     "Vision Science",
     "University of Auckland",
     "Virtual Patient",
+    "Focal Practice",
     "Virtual Eyes Lab",
     "Eye Tracking",
     "Virtual Reality in Healthcare",
@@ -146,6 +142,7 @@ export default function RootLayout({
           'Vision Science',
           'Virtual Reality in Healthcare',
           'Virtual Patient Simulation',
+          'Optometry Practice Simulation',
           'Eye Tracking',
           'Artificial Intelligence in Optometry',
           'Myopia Control',
@@ -160,6 +157,7 @@ export default function RootLayout({
           'https://profiles.auckland.ac.nz/p-turnbull/about',
           'https://github.com/fillupt',
           'https://virtualpatient.co.nz',
+          'https://focalpractice.netlify.app/',
         ],
       },
       {
@@ -168,7 +166,7 @@ export default function RootLayout({
         url: siteUrl,
         name: 'Associate Professor Philip Turnbull',
         description:
-          'Academic profile, research themes, postgraduate supervision, advisory services, and publications of Associate Professor Philip Turnbull.',
+          'Academic profile, research themes, postgraduate supervision, advisory services, and research outputs of Associate Professor Philip Turnbull.',
         inLanguage: 'en-NZ',
         author: {
           '@id': `${siteUrl}/#person`,
@@ -181,7 +179,8 @@ export default function RootLayout({
     <html
       lang="en-NZ"
       data-lens="1"
-      className={`${fraunces.variable} ${jakarta.variable} ${jetbrains.variable}`}
+      data-layout="editorial"
+      className={`${jakarta.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
     >
       <head>
@@ -209,8 +208,14 @@ export default function RootLayout({
                   document.documentElement.classList.remove('dark');
                   document.documentElement.style.colorScheme = 'light';
                 }
+                var savedLayout = localStorage.getItem('layout-mode');
+                document.documentElement.setAttribute(
+                  'data-layout',
+                  savedLayout === 'tiles' ? 'tiles' : 'editorial'
+                );
               } catch (e) {
                 document.documentElement.setAttribute('data-lens', '1');
+                document.documentElement.setAttribute('data-layout', 'editorial');
               }
             `,
           }}
