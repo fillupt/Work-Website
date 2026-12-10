@@ -20,36 +20,37 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-function getSystemPreferredLens(): Lens {
+function getSystemPreferredScheme(): 'light' | 'dark' {
   try {
     if (typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? '2' : '1';
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
   } catch {
     // Fallback to Daylight when matchMedia is unavailable
   }
-  return '1';
+  return 'light';
 }
 
-function readInitialLensState(): { lens: Lens; explicit: boolean } {
+function readStoredSchemeOverride(): 'light' | 'dark' | null {
   try {
-    const savedLens = localStorage.getItem('lens');
-    const legacyTheme = localStorage.getItem('theme');
+    const stored = localStorage.getItem('color-scheme');
+    if (stored === 'light' || stored === 'dark') {
+      return stored;
+    }
 
-    if (savedLens === '1' || savedLens === '2') {
-      return { lens: savedLens, explicit: true };
-    }
-    if (legacyTheme === 'dark') {
-      return { lens: '2', explicit: true };
-    }
-    if (legacyTheme === 'light') {
-      return { lens: '1', explicit: true };
+    const savedLens = localStorage.getItem('lens');
+    if (savedLens === '2') return 'dark';
+    if (savedLens === '1') return 'light';
+
+    const legacyTheme = localStorage.getItem('theme');
+    if (legacyTheme === 'dark' || legacyTheme === 'light') {
+      return legacyTheme;
     }
   } catch {
     // Ignore storage access errors
   }
 
-  return { lens: getSystemPreferredLens(), explicit: false };
+  return null;
 }
 
 function readInitialLayoutMode(): LayoutMode {
@@ -64,16 +65,25 @@ function readInitialLayoutMode(): LayoutMode {
   return 'editorial';
 }
 
-function applyLensToDocument(lens: Lens) {
+function applySchemeToDocument(override: 'light' | 'dark' | null): Lens {
   const html = document.documentElement;
-  const shouldBeDark = lens === '2';
-  html.setAttribute('data-lens', lens);
-  if (shouldBeDark) {
-    html.classList.add('dark');
-  } else {
-    html.classList.remove('dark');
+  const metaValue = override ?? 'light dark';
+  const resolvedScheme = override ?? getSystemPreferredScheme();
+  const shouldBeDark = resolvedScheme === 'dark';
+
+  let meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'color-scheme';
+    document.head.appendChild(meta);
   }
-  html.style.colorScheme = shouldBeDark ? 'dark' : 'light';
+  meta.content = metaValue;
+
+  html.setAttribute('data-lens', shouldBeDark ? '2' : '1');
+  html.classList.toggle('dark', shouldBeDark);
+  html.style.colorScheme = metaValue;
+
+  return shouldBeDark ? '2' : '1';
 }
 
 function applyLayoutToDocument(mode: LayoutMode) {
@@ -90,29 +100,39 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const switchTimerRef = useRef<number | null>(null);
   const morphTimerRef = useRef<number | null>(null);
 
-  // Sync client state with the anti-FOUC <head> script & live OS theme changes
+  // Sync client state with the anti-FOUC <head> script & cross-tab storage updates
   useEffect(() => {
-    const rafId = window.requestAnimationFrame(() => {
-      const initialLens = readInitialLensState();
+    const syncFromStorage = () => {
+      const override = readStoredSchemeOverride();
+      const resolvedLens = applySchemeToDocument(override);
       const initialLayout = readInitialLayoutMode();
-      applyLensToDocument(initialLens.lens);
       applyLayoutToDocument(initialLayout);
-      setLensState(initialLens.lens);
-      setHasExplicitPreference(initialLens.explicit);
+      setLensState(resolvedLens);
+      setHasExplicitPreference(override !== null);
       setLayoutModeState(initialLayout);
-    });
+    };
 
-    return () => window.cancelAnimationFrame(rafId);
+    const rafId = window.requestAnimationFrame(syncFromStorage);
+    const handleStorage = (e: StorageEvent) => {
+      if (!e.key || e.key === 'color-scheme' || e.key === 'lens' || e.key === 'theme' || e.key === 'layout-mode') {
+        syncFromStorage();
+      }
+    };
+
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
-    const handleChange = (e: MediaQueryListEvent) => {
+    const handleChange = () => {
       if (!hasExplicitPreference) {
-        const nextLens: Lens = e.matches ? '2' : '1';
-        applyLensToDocument(nextLens);
+        const nextLens = applySchemeToDocument(null);
         setLensState(nextLens);
       }
     };
@@ -122,16 +142,26 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, [hasExplicitPreference]);
 
   const setLens = useCallback((nextLens: Lens) => {
-    setHasExplicitPreference(true);
+    const targetScheme: 'light' | 'dark' = nextLens === '2' ? 'dark' : 'light';
+    const systemScheme = getSystemPreferredScheme();
+    const nextOverride: 'light' | 'dark' | null =
+      targetScheme === systemScheme ? null : targetScheme;
+
+    setHasExplicitPreference(nextOverride !== null);
     try {
-      localStorage.setItem('lens', nextLens);
-      localStorage.setItem('theme', nextLens === '2' ? 'dark' : 'light');
+      if (nextOverride) {
+        localStorage.setItem('color-scheme', nextOverride);
+      } else {
+        localStorage.removeItem('color-scheme');
+      }
+      localStorage.removeItem('lens');
+      localStorage.removeItem('theme');
     } catch {
       // Ignore storage errors in restricted browsing modes
     }
 
     if (nextLens === lens) {
-      applyLensToDocument(nextLens);
+      applySchemeToDocument(nextOverride);
       return;
     }
 
@@ -140,7 +170,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
-      applyLensToDocument(nextLens);
+      applySchemeToDocument(nextOverride);
       setLensState(nextLens);
       return;
     }
@@ -149,7 +179,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       window.clearTimeout(switchTimerRef.current);
     }
     setIsSwitching(true);
-    applyLensToDocument(nextLens);
+    applySchemeToDocument(nextOverride);
     setLensState(nextLens);
     switchTimerRef.current = window.setTimeout(() => {
       setIsSwitching(false);
@@ -205,13 +235,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     if (newTheme === 'system') {
       setHasExplicitPreference(false);
       try {
+        localStorage.removeItem('color-scheme');
         localStorage.removeItem('lens');
-        localStorage.setItem('theme', 'system');
+        localStorage.removeItem('theme');
       } catch {
         // Ignore storage errors
       }
-      const sysLens = getSystemPreferredLens();
-      applyLensToDocument(sysLens);
+      const sysLens = applySchemeToDocument(null);
       setLensState(sysLens);
       return;
     }

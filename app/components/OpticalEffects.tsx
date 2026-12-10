@@ -1,16 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { PANORAMA_PANELS, PANORAMA_PROGRESS_EVENT } from '@/app/lib/contactIntent';
 
 export default function OpticalEffects() {
   const pathname = usePathname();
+  const isHome = pathname === '/';
   const [progress, setProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const watermarkRef = useRef<HTMLDivElement | null>(null);
 
   // Sync top horizon progress bar & drifting watermark with homepage horizontal panorama
   useEffect(() => {
-    if (pathname === '/') {
+    if (isHome) {
       const handlePanoramaProgress = (event: Event) => {
         const custom = event as CustomEvent<number>;
         if (typeof custom.detail === 'number') {
@@ -22,38 +25,57 @@ export default function OpticalEffects() {
       return () => window.removeEventListener(PANORAMA_PROGRESS_EVENT, handlePanoramaProgress);
     }
 
-    // On subpages, track vertical scroll cleanly
+    // On subpages, prefer native compositor-thread CSS scroll-driven animations
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const supportsScrollTimeline =
+      typeof CSS !== 'undefined' && CSS.supports('animation-timeline', 'scroll()');
+
+    if (supportsScrollTimeline && !prefersReducedMotion) {
+      if (barRef.current) barRef.current.style.transform = '';
+      if (watermarkRef.current) watermarkRef.current.style.transform = '';
+      return;
+    }
+
+    // JS fallback when scroll-driven animations are unsupported or reduced motion is preferred
     const handleScroll = () => {
       const h = document.documentElement;
       const denom = h.scrollHeight - h.clientHeight;
-      if (denom <= 0) {
-        setProgress(0);
-        return;
+      const ratio = denom <= 0 ? 0 : Math.min(1, Math.max(0, h.scrollTop / denom));
+      if (barRef.current) {
+        barRef.current.style.transform = `scaleX(${Math.max(0.08, ratio).toFixed(4)})`;
       }
-      setProgress(Math.min(1, Math.max(0, h.scrollTop / denom)));
+      if (watermarkRef.current) {
+        watermarkRef.current.style.transform = `translate3d(${(-ratio * 180).toFixed(1)}px, 0, 0)`;
+      }
     };
 
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [pathname]);
+  }, [isHome]);
 
-  const barScale =
-    pathname === '/'
-      ? 1 / PANORAMA_PANELS.length + progress * (1 - 1 / PANORAMA_PANELS.length)
-      : Math.max(0.08, progress);
+  const homeBarScale =
+    1 / PANORAMA_PANELS.length + progress * (1 - 1 / PANORAMA_PANELS.length);
 
   return (
     <>
       <div className="panorama-progress-track" aria-hidden="true">
         <div
-          className="panorama-progress-fill"
-          style={{ transform: `scaleX(${barScale.toFixed(4)})` }}
+          ref={barRef}
+          className={`panorama-progress-fill ${!isHome ? 'is-scroll-driven' : ''}`}
+          style={isHome ? { transform: `scaleX(${homeBarScale.toFixed(4)})` } : undefined}
         />
       </div>
       <div
-        className="editorial-watermark"
-        style={{ transform: `translate3d(${(-progress * 180).toFixed(1)}px, 0, 0)` }}
+        ref={watermarkRef}
+        className={`editorial-watermark ${!isHome ? 'is-scroll-driven' : ''}`}
+        style={
+          isHome
+            ? { transform: `translate3d(${(-progress * 180).toFixed(1)}px, 0, 0)` }
+            : undefined
+        }
         aria-hidden="true"
       >
         virtual eyes · aotearoa · optometry · vision science

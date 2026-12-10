@@ -10,24 +10,28 @@
    Layout Modes: Editorial (data-layout="editorial") & Tiles (data-layout="tiles")
    ========================================================================= */
 
-:root,
-html[data-lens="1"] {
-  --pounamu: #135d4b;
-  --pounamu-bright: #197861;
-  --pounamu-block: #135d4b;
-  --pounamu-bar: rgba(19, 93, 75, 0.30);
-  --pounamu-soft: rgba(19, 93, 75, 0.08);
-  --bg-page: #fafbf9;
-  --bg-surface: #eff3f0;
-  --bg-surface-alt: #e4ebe6;
-  --bg-surface-2: #e4ebe6;
-  --bg-header: rgba(250, 251, 249, 0.94);
-  --ink-primary: #101614;
-  --ink-secondary: #3d4a45;
-  --ink-muted: #6c7a74;
-  --border-subtle: rgba(16, 22, 20, 0.11);
-  --border-strong: rgba(16, 22, 20, 0.28);
-  --m-watermark: rgba(19, 93, 75, 0.048);
+:root {
+  color-scheme: light dark;
+  accent-color: var(--pounamu);
+
+  --pounamu: light-dark(#135d4b, #2ec4a5);
+  --pounamu-bright: light-dark(#197861, #49d9bb);
+  --pounamu-block: light-dark(#135d4b, #115a49);
+  --pounamu-bar: light-dark(rgba(19, 93, 75, 0.30), rgba(46, 196, 165, 0.30));
+  --pounamu-soft: light-dark(rgba(19, 93, 75, 0.08), rgba(46, 196, 165, 0.11));
+  --bg-page: light-dark(#fafbf9, #000000);
+  --bg-surface: light-dark(#eff3f0, #121716);
+  --bg-surface-alt: light-dark(#e4ebe6, #1b2422);
+  --bg-surface-2: light-dark(#e4ebe6, #1b2422);
+  --bg-header: light-dark(rgba(250, 251, 249, 0.94), rgba(0, 0, 0, 0.92));
+  --ink-primary: light-dark(#101614, #f4f8f6);
+  --ink-secondary: light-dark(#3d4a45, #bac9c4);
+  --ink-muted: light-dark(#55645e, #8ea49c);
+  --ink-error: light-dark(#b42318, #f97066);
+  --bg-error-soft: light-dark(rgba(180, 35, 24, 0.06), rgba(249, 112, 102, 0.10));
+  --border-subtle: light-dark(rgba(16, 22, 20, 0.11), rgba(244, 248, 246, 0.13));
+  --border-strong: light-dark(rgba(16, 22, 20, 0.28), rgba(244, 248, 246, 0.30));
+  --m-watermark: light-dark(rgba(19, 93, 75, 0.048), rgba(46, 196, 165, 0.062));
 
   /* Semantic aliases for subpages */
   --accent: var(--pounamu);
@@ -47,34 +51,17 @@ html[data-lens="1"] {
   --foreground: var(--ink-primary);
 }
 
-html.dark,
-html[data-lens="2"] {
-  --pounamu: #2ec4a5;
-  --pounamu-bright: #49d9bb;
-  --pounamu-block: #115a49;
-  --pounamu-bar: rgba(46, 196, 165, 0.30);
-  --pounamu-soft: rgba(46, 196, 165, 0.11);
-  --bg-page: #000000;
-  --bg-surface: #121716;
-  --bg-surface-alt: #1b2422;
-  --bg-surface-2: #1b2422;
-  --bg-header: rgba(0, 0, 0, 0.92);
-  --ink-primary: #f4f8f6;
-  --ink-secondary: #bac9c4;
-  --ink-muted: #788c86;
-  --border-subtle: rgba(244, 248, 246, 0.13);
-  --border-strong: rgba(244, 248, 246, 0.30);
-  --m-watermark: rgba(46, 196, 165, 0.062);
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
 
-  --accent: var(--pounamu);
-  --accent-hover: var(--pounamu-bright);
-  --accent-soft: var(--pounamu-soft);
-  --accent-ink: #ffffff;
-  --chart-bar: var(--pounamu-bar);
-  --chart-bar-active: var(--pounamu);
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
 
-  --background: var(--bg-page);
-  --foreground: var(--ink-primary);
+::selection {
+  background: var(--pounamu);
+  color: #ffffff;
 }
 
 @theme inline {
@@ -129,6 +116,64 @@ body {
 }
 
 /* =========================================================================
+   SCROLL-DRIVEN HORIZONTAL EDGE FADES & SUBPAGE PROGRESS
+   ========================================================================= */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.metro-scroll-fade {
+  --fade-size: 2.25rem;
+  scroll-padding-inline: var(--fade-size);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+}
+
+@supports (animation-timeline: scroll()) {
+  .metro-scroll-fade {
+    animation: reveal-fade-start linear both, hide-fade-end linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .metro-scroll-fade {
+    transition: --fade-start 0.2s ease, --fade-end 0.2s ease;
+  }
+
+  .metro-scroll-fade.more-start {
+    --fade-start: var(--fade-size);
+  }
+
+  .metro-scroll-fade.more-end {
+    --fade-end: var(--fade-size);
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+/* =========================================================================
    TOP POUNAMU HORIZON PROGRESS & EDITORIAL WATERMARK
    ========================================================================= */
 .panorama-progress-track {
@@ -167,6 +212,39 @@ body {
   transition: opacity 0.45s ease;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes subpage-progress-grow {
+      from {
+        transform: scaleX(0.08);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes subpage-watermark-drift {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(-180px, 0, 0);
+      }
+    }
+
+    .panorama-progress-fill.is-scroll-driven {
+      transition: none;
+      animation: subpage-progress-grow auto linear;
+      animation-timeline: scroll(root block);
+    }
+
+    .editorial-watermark.is-scroll-driven {
+      animation: subpage-watermark-drift auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
 html[data-layout="tiles"] .editorial-watermark {
   opacity: 0 !important;
 }
@@ -175,23 +253,37 @@ html[data-layout="tiles"] .editorial-watermark {
    METRO HEADER PIVOTS & ICON CONTROLS
    ========================================================================= */
 .pivot-tab {
+  position: relative;
+  flex: none;
   background: transparent;
   border: 0;
-  padding: 2px 0;
+  padding: 2px 0 6px;
   cursor: pointer;
   white-space: nowrap;
   color: var(--ink-primary);
-  opacity: 0.26;
+  opacity: 0.38;
   transition: opacity 0.28s cubic-bezier(0.1, 0.9, 0.2, 1), color 0.28s ease;
   text-decoration: none;
+  scroll-snap-align: start;
 }
 
 .pivot-tab:hover {
-  opacity: 0.68;
+  opacity: 0.78;
 }
 
-.pivot-tab.is-current {
+.pivot-tab.is-current,
+.pivot-tab[aria-current="location"],
+.pivot-tab[aria-current="page"] {
   opacity: 1;
+}
+
+.pivot-tab.is-current::after,
+.pivot-tab[aria-current="location"]::after,
+.pivot-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid var(--pounamu);
 }
 
 .metro-icon-btn {
@@ -417,6 +509,24 @@ html[data-layout="tiles"] .editorial-watermark {
 .metro-line-input::placeholder {
   color: var(--ink-muted);
   opacity: 0.85;
+}
+
+.metro-line-input:is(:user-invalid, [aria-invalid="true"]) {
+  border-bottom-color: var(--ink-error);
+}
+
+.metro-line-input:is(:user-invalid, [aria-invalid="true"]):focus {
+  border-bottom-color: var(--ink-error);
+  box-shadow: 0 1px 0 0 var(--ink-error);
+}
+
+.metro-textarea {
+  field-sizing: content;
+  width: 100%;
+  height: auto;
+  min-block-size: 5lh;
+  max-block-size: 16lh;
+  resize: vertical;
 }
 
 /* =========================================================================

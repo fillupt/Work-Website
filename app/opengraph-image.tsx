@@ -18,41 +18,85 @@ export default function OpenGraphImage() {
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '56px 64px',
-          background:
-            'radial-gradient(circle at 20% 20%, #45b6a2 0%, #0f172a 42%, #020617 100%)',
-          color: '#f8fafc',
-          fontFamily: 'Outfit, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif',
+          padding: '60px 72px',
+          background: '#000000',
+          color: '#f4f8f6',
+          fontFamily: 'Segoe UI, ui-sans-serif, system-ui, -apple-system, sans-serif',
+          borderTop: '8px solid #2ec4a5',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
           <div
             style={{
-              width: 14,
-              height: 14,
-              borderRadius: 999,
-              background: '#45b6a2',
-              boxShadow: '0 0 24px rgba(69, 182, 162, 0.8)',
+              width: 12,
+              height: 12,
+              background: '#2ec4a5',
             }}
           />
-          <div style={{ fontSize: 26, fontWeight: 600, letterSpacing: 0.2 }}>
-            University of Auckland
+          <div
+            style={{
+              fontSize: 20,
+              fontWeight: 700,
+              letterSpacing: 3,
+              color: '#2ec4a5',
+              textTransform: 'uppercase',
+            }}
+          >
+            VIRTUAL EYES LAB · UNIVERSITY OF AUCKLAND
           </div>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, maxWidth: 980 }}>
-          <div style={{ fontSize: 64, lineHeight: 1.05, fontWeight: 800, display: 'flex', flexDirection: 'column' }}>
-            <span>Associate Professor</span>
-            <span>Philip Turnbull</span>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 1020 }}>
+          <div
+            style={{
+              fontSize: 68,
+              lineHeight: 1.02,
+              fontWeight: 300,
+              letterSpacing: -2,
+              color: '#f4f8f6',
+            }}
+          >
+            philip turnbull
           </div>
-          <div style={{ fontSize: 32, lineHeight: 1.25, color: '#bae6fd', fontWeight: 500 }}>
-            Optometry and Vision Science
+          <div
+            style={{
+              fontSize: 22,
+              fontWeight: 700,
+              letterSpacing: 3,
+              color: '#8ea49c',
+              textTransform: 'uppercase',
+            }}
+          >
+            ASSOCIATE PROFESSOR IN OPTOMETRY · PHD, B OPTOM (HONS)
+          </div>
+          <div
+            style={{
+              fontSize: 30,
+              lineHeight: 1.32,
+              color: '#bac9c4',
+              fontWeight: 300,
+              marginTop: 6,
+            }}
+          >
+            Studying how vision works—and building the tech, training, and policy to care for it.
           </div>
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ fontSize: 24, color: '#e2e8f0' }}>virtual patients, eye tracking, digital health</div>
-          <div style={{ fontSize: 24, color: '#a6d8c5', fontWeight: 700 }}>philipturnbull.nz</div>
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            paddingTop: 24,
+            borderTop: '1px solid rgba(244, 248, 246, 0.16)',
+          }}
+        >
+          <div style={{ fontSize: 20, color: '#8ea49c' }}>
+            Eye tracking · VR · AI · Clinical simulation · Eye-care policy
+          </div>
+          <div style={{ fontSize: 22, color: '#2ec4a5', fontWeight: 700 }}>
+            philipturnbull.com
+          </div>
         </div>
       </div>
     ),

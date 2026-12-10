@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useId } from 'react';
+import { useState, useMemo, useEffect, useId, useRef } from 'react';
 import { publications, Publication, RESEARCH_THEMES, ResearchTheme } from '../data/publications';
 import {
   generateAPACitation,
@@ -45,6 +45,7 @@ export default function PublicationsList({
   const { layoutMode } = useTheme();
   const isTiles = layoutMode === 'tiles';
   const chartGradientId = useId();
+  const typeStripRef = useRef<HTMLDivElement | null>(null);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -202,6 +203,31 @@ export default function PublicationsList({
     layoutMode,
   ]);
 
+  // IntersectionObserver fallback for horizontal edge fades on the type filter strip
+  useEffect(() => {
+    const strip = typeStripRef.current;
+    if (!strip || typeof CSS === 'undefined' || CSS.supports('animation-timeline', 'scroll()')) {
+      return;
+    }
+    const first = strip.firstElementChild;
+    const last = strip.lastElementChild;
+    if (!first || !last || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const overflowed = entry.intersectionRatio < 1;
+          strip.classList.toggle(entry.target === first ? 'more-start' : 'more-end', overflowed);
+        }
+      },
+      { root: strip, threshold: 1, rootMargin: '1px' }
+    );
+
+    observer.observe(first);
+    observer.observe(last);
+    return () => observer.disconnect();
+  }, []);
+
   const totalPages = Math.ceil(filteredPublications.length / ITEMS_PER_PAGE);
   const visibleCount = currentPage * ITEMS_PER_PAGE;
   const currentPublications = filteredPublications.slice(0, visibleCount);
@@ -328,7 +354,8 @@ export default function PublicationsList({
           </div>
 
           <div
-            className="no-scrollbar flex items-baseline gap-4 sm:gap-5 overflow-x-auto max-w-full"
+            ref={typeStripRef}
+            className="no-scrollbar metro-scroll-fade flex items-baseline gap-4 sm:gap-5 overflow-x-auto max-w-full"
             style={{ scrollSnapType: 'x proximity' }}
             role="group"
             aria-label="Filter outputs by type"

@@ -41,9 +41,34 @@ export default function Header() {
     const targetId = !isHome && pathname.startsWith('/publications') ? 'outputs' : activePanel;
     const activeBtn = nav.querySelector(`[data-pivot="${targetId}"]`) as HTMLElement | null;
     if (activeBtn && nav.scrollWidth > nav.clientWidth) {
-      nav.scrollTo({ left: Math.max(0, activeBtn.offsetLeft - 20), behavior: 'smooth' });
+      activeBtn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
     }
   }, [activePanel, isHome, pathname]);
+
+  // IntersectionObserver fallback for horizontal edge fades when scroll-driven animations are unsupported
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav || typeof CSS === 'undefined' || CSS.supports('animation-timeline', 'scroll()')) {
+      return;
+    }
+    const first = nav.firstElementChild;
+    const last = nav.lastElementChild;
+    if (!first || !last || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const overflowed = entry.intersectionRatio < 1;
+          nav.classList.toggle(entry.target === first ? 'more-start' : 'more-end', overflowed);
+        }
+      },
+      { root: nav, threshold: 1, rootMargin: '1px' }
+    );
+
+    observer.observe(first);
+    observer.observe(last);
+    return () => observer.disconnect();
+  }, [isHome]);
 
   const isPivotActive = (panel: PanoramaPanelId): boolean => {
     if (isHome) return activePanel === panel;
@@ -181,11 +206,11 @@ export default function Header() {
           )}
         </div>
 
-        {/* Pure Metro Horizontal Pivot Strip (No scrollbars, no grey border line — pure opacity) */}
+        {/* Metro Horizontal Pivot Strip (scroll-driven edge fade, 2px Pounamu active hairline) */}
         <nav
           ref={navRef}
-          className="no-scrollbar mt-3 flex items-baseline gap-6 sm:gap-9 overflow-x-auto"
-          role={isHome ? 'tablist' : undefined}
+          className="no-scrollbar metro-scroll-fade mt-3 flex items-baseline gap-6 sm:gap-9 overflow-x-auto"
+          style={{ scrollSnapType: 'x proximity' }}
           aria-label="Primary sections"
         >
           {PANORAMA_PANELS.map((panel) => {
@@ -195,9 +220,8 @@ export default function Header() {
                 <button
                   key={panel}
                   type="button"
-                  role="tab"
                   data-pivot={panel}
-                  aria-selected={active}
+                  aria-current={active ? 'location' : undefined}
                   onClick={() => navigateToPanoramaPanel(panel)}
                   className={`pivot-tab metro-light text-2xl sm:text-[32px] tracking-[-0.025em] ${
                     active ? 'is-current' : ''
@@ -214,6 +238,7 @@ export default function Header() {
                 key={panel}
                 href={href}
                 data-pivot={panel}
+                aria-current={active ? 'page' : undefined}
                 className={`pivot-tab metro-light text-2xl sm:text-[32px] tracking-[-0.025em] ${
                   active ? 'is-current' : ''
                 }`}

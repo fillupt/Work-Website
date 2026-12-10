@@ -619,6 +619,7 @@ export default function Home() {
             }}
             id="profile"
             aria-label="Profile"
+            inert={activeIndex !== 0}
             className={panelClass(0)}
           >
             <div className="px-5 sm:px-8 lg:px-10 pt-4 pb-10">
@@ -939,6 +940,7 @@ export default function Home() {
             }}
             id="research"
             aria-label="Research"
+            inert={activeIndex !== 1}
             className={panelClass(1)}
           >
             <div className="px-5 sm:px-8 lg:px-10 pt-4 pb-10 space-y-6">
@@ -1100,6 +1102,7 @@ export default function Home() {
             }}
             id="teaching"
             aria-label="Teaching and supervision"
+            inert={activeIndex !== 2}
             className={panelClass(2)}
           >
             <div className="px-5 sm:px-8 lg:px-10 pt-4 pb-10 space-y-10">
@@ -1325,6 +1328,7 @@ export default function Home() {
             }}
             id="outputs"
             aria-label="Research outputs"
+            inert={activeIndex !== 3}
             className={panelClass(3)}
           >
             <div id="publications" className="px-5 sm:px-8 lg:px-10 pt-4 pb-10">
@@ -1341,6 +1345,7 @@ export default function Home() {
             }}
             id="advisory"
             aria-label="Advisory and professional service"
+            inert={activeIndex !== 4}
             className={panelClass(4)}
           >
             <div className="px-5 sm:px-8 lg:px-10 pt-4 pb-10 space-y-6">
@@ -1497,6 +1502,7 @@ export default function Home() {
               panelRefs.current[5] = el;
             }}
             aria-label="Contact"
+            inert={activeIndex !== 5}
             className={panelClass(5)}
           >
             <div className="px-5 sm:px-8 lg:px-10 pt-4 pb-10">

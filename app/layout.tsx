@@ -115,7 +115,7 @@ export default function RootLayout({
         honorificSuffix: 'PhD, B Optom (Hons)',
         jobTitle: 'Associate Professor in Optometry',
         description:
-          'Optometrist, researcher, and educator at the School of Optometry and Vision Science, University of Auckland, leading the Virtual Eyes Lab.',
+          'Optometrist, vision scientist, and educator at the School of Optometry and Vision Science, University of Auckland—studying how vision works and building the tech, training, and policy to care for it.',
         url: siteUrl,
         image: buildAbsoluteUrl('/images/profile-photo.jpg'),
         email: 'mailto:p.turnbull@auckland.ac.nz',
@@ -178,7 +178,6 @@ export default function RootLayout({
   return (
     <html
       lang="en-NZ"
-      data-lens="1"
       data-layout="editorial"
       className={`${jakarta.variable} ${jetbrains.variable}`}
       suppressHydrationWarning
@@ -188,33 +187,38 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               try {
+                var stored = localStorage.getItem('color-scheme');
                 var savedLens = localStorage.getItem('lens');
                 var legacyTheme = localStorage.getItem('theme');
-                var lens = '1';
-                if (savedLens === '1' || savedLens === '2') {
-                  lens = savedLens;
-                } else if (legacyTheme === 'dark') {
-                  lens = '2';
-                } else if (legacyTheme === 'light') {
-                  lens = '1';
-                } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                  lens = '2';
+                var override = null;
+                if (stored === 'light' || stored === 'dark') {
+                  override = stored;
+                } else if (savedLens === '2') {
+                  override = 'dark';
+                } else if (savedLens === '1') {
+                  override = 'light';
+                } else if (legacyTheme === 'dark' || legacyTheme === 'light') {
+                  override = legacyTheme;
                 }
-                document.documentElement.setAttribute('data-lens', lens);
-                if (lens === '2') {
-                  document.documentElement.classList.add('dark');
-                  document.documentElement.style.colorScheme = 'dark';
-                } else {
-                  document.documentElement.classList.remove('dark');
-                  document.documentElement.style.colorScheme = 'light';
+                var metaVal = override || 'light dark';
+                var meta = document.querySelector('meta[name="color-scheme"]');
+                if (!meta) {
+                  meta = document.createElement('meta');
+                  meta.name = 'color-scheme';
+                  document.head.appendChild(meta);
                 }
+                meta.content = metaVal;
+                var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                var isDark = override ? override === 'dark' : prefersDark;
+                document.documentElement.setAttribute('data-lens', isDark ? '2' : '1');
+                document.documentElement.classList.toggle('dark', isDark);
+                document.documentElement.style.colorScheme = metaVal;
                 var savedLayout = localStorage.getItem('layout-mode');
                 document.documentElement.setAttribute(
                   'data-layout',
                   savedLayout === 'tiles' ? 'tiles' : 'editorial'
                 );
               } catch (e) {
-                document.documentElement.setAttribute('data-lens', '1');
                 document.documentElement.setAttribute('data-layout', 'editorial');
               }
             `,

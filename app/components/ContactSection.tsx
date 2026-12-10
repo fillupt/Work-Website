@@ -3,6 +3,30 @@
 import { useState, useEffect } from 'react';
 import { CONTACT_SUBJECT_EVENT } from '@/app/lib/contactIntent';
 
+type FieldName = 'name' | 'email' | 'subject' | 'message';
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateField(name: FieldName, value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    switch (name) {
+      case 'name':
+        return 'Please enter your name.';
+      case 'email':
+        return 'Please enter your email address.';
+      case 'subject':
+        return 'Please enter a subject.';
+      case 'message':
+        return 'Please enter a message.';
+    }
+  }
+  if (name === 'email' && !EMAIL_PATTERN.test(trimmed)) {
+    return 'Enter an email address in the format you@example.com.';
+  }
+  return '';
+}
+
 export default function ContactSection() {
   const [formData, setFormData] = useState({
     name: '',
@@ -10,8 +34,15 @@ export default function ContactSection() {
     subject: '',
     message: '',
   });
+  const [touched, setTouched] = useState<Record<FieldName, boolean>>({
+    name: false,
+    email: false,
+    subject: false,
+    message: false,
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [prefilledNote, setPrefilledNote] = useState(false);
 
   // Support pre-filling the subject line from section CTAs or ?subject= URL parameter
@@ -33,6 +64,7 @@ export default function ContactSection() {
         setFormData((prev) => ({ ...prev, subject: customEvent.detail }));
         setPrefilledNote(true);
         setSubmitSuccess(false);
+        setSubmitError(null);
       }
     };
 
@@ -40,8 +72,34 @@ export default function ContactSection() {
     return () => window.removeEventListener(CONTACT_SUBJECT_EVENT, handlePrefill);
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const fieldErrors: Record<FieldName, string> = {
+    name: touched.name ? validateField('name', formData.name) : '',
+    email: touched.email ? validateField('email', formData.email) : '',
+    subject: touched.subject ? validateField('subject', formData.subject) : '',
+    message: touched.message ? validateField('message', formData.message) : '',
+  };
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitError(null);
+
+    const allTouched: Record<FieldName, boolean> = {
+      name: true,
+      email: true,
+      subject: true,
+      message: true,
+    };
+    setTouched(allTouched);
+
+    const firstInvalidField = (['name', 'email', 'subject', 'message'] as FieldName[]).find(
+      (field) => validateField(field, formData[field]) !== ''
+    );
+    if (firstInvalidField) {
+      const invalidEl = e.currentTarget.elements.namedItem(firstInvalidField) as HTMLElement | null;
+      invalidEl?.focus();
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -63,31 +121,48 @@ export default function ContactSection() {
       const result = await response.json();
       if (result.success) {
         setSubmitSuccess(true);
+        setSubmitError(null);
         setPrefilledNote(false);
+        setTouched({ name: false, email: false, subject: false, message: false });
         window.setTimeout(() => {
           setFormData({ name: '', email: '', subject: '', message: '' });
           setSubmitSuccess(false);
         }, 5000);
       } else {
         console.error('Error from Web3Forms:', result);
-        alert('Something went wrong. Please try again or use the email link directly.');
+        setSubmitError(
+          'Unable to send your message right now. Please try again or email p.turnbull@auckland.ac.nz directly.'
+        );
       }
     } catch (error) {
       console.error(error);
-      alert('Failed to send message. Please try again later.');
+      setSubmitError(
+        'Network error while sending your message. Please try again or email p.turnbull@auckland.ac.nz directly.'
+      );
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    if (e.target.name === 'subject') {
+    const field = e.target.name as FieldName;
+    if (field === 'subject') {
       setPrefilledNote(false);
+    }
+    if (submitError) {
+      setSubmitError(null);
     }
     setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value,
+      [field]: e.target.value,
     }));
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const field = e.target.name as FieldName;
+    if (formData[field].length > 0 || touched[field]) {
+      setTouched((prev) => ({ ...prev, [field]: true }));
+    }
   };
 
   return (
@@ -211,6 +286,8 @@ export default function ContactSection() {
       <div className="lg:col-span-7">
         {submitSuccess ? (
           <div
+            role="status"
+            aria-live="polite"
             className="drawer-enter p-8 space-y-2"
             style={{
               background: 'var(--bg-surface)',
@@ -233,9 +310,33 @@ export default function ContactSection() {
         ) : (
           <form
             onSubmit={handleSubmit}
+            noValidate
             className="metro-stagger space-y-5"
             style={{ '--stagger': 2 } as React.CSSProperties}
           >
+            {submitError && (
+              <div
+                role="alert"
+                aria-live="polite"
+                className="drawer-enter p-4 text-xs leading-relaxed"
+                style={{
+                  background: 'var(--bg-error-soft)',
+                  borderLeft: '3px solid var(--ink-error)',
+                  color: 'var(--ink-primary)',
+                }}
+              >
+                <div
+                  className="font-mono-tech text-[11px] font-bold uppercase tracking-[0.16em] mb-1"
+                  style={{ color: 'var(--ink-error)' }}
+                >
+                  ERROR SENDING MESSAGE
+                </div>
+                <p className="m-0" style={{ color: 'var(--ink-secondary)' }}>
+                  {submitError}
+                </p>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               <div>
                 <label
@@ -249,12 +350,25 @@ export default function ContactSection() {
                   id="name"
                   name="name"
                   type="text"
+                  autoComplete="name"
                   required
                   value={formData.name}
                   onChange={handleChange}
+                  onBlur={handleBlur}
+                  aria-invalid={fieldErrors.name ? 'true' : 'false'}
+                  aria-describedby={fieldErrors.name ? 'contact-name-error' : undefined}
                   placeholder="Your name"
                   className="metro-line-input w-full text-sm"
                 />
+                {fieldErrors.name && (
+                  <p
+                    id="contact-name-error"
+                    className="font-mono-tech text-[11px] mt-1.5 m-0"
+                    style={{ color: 'var(--ink-error)' }}
+                  >
+                    {fieldErrors.name}
+                  </p>
+                )}
               </div>
 
               <div>
@@ -269,12 +383,25 @@ export default function ContactSection() {
                   id="email"
                   name="email"
                   type="email"
+                  autoComplete="email"
                   required
                   value={formData.email}
                   onChange={handleChange}
+                  onBlur={handleBlur}
+                  aria-invalid={fieldErrors.email ? 'true' : 'false'}
+                  aria-describedby={fieldErrors.email ? 'contact-email-error' : undefined}
                   placeholder="you@example.com"
                   className="metro-line-input w-full text-sm"
                 />
+                {fieldErrors.email && (
+                  <p
+                    id="contact-email-error"
+                    className="font-mono-tech text-[11px] mt-1.5 m-0"
+                    style={{ color: 'var(--ink-error)' }}
+                  >
+                    {fieldErrors.email}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -303,9 +430,21 @@ export default function ContactSection() {
                 required
                 value={formData.subject}
                 onChange={handleChange}
+                onBlur={handleBlur}
+                aria-invalid={fieldErrors.subject ? 'true' : 'false'}
+                aria-describedby={fieldErrors.subject ? 'contact-subject-error' : undefined}
                 placeholder="Research, supervision, or advisory enquiry"
                 className="metro-line-input w-full text-sm"
               />
+              {fieldErrors.subject && (
+                <p
+                  id="contact-subject-error"
+                  className="font-mono-tech text-[11px] mt-1.5 m-0"
+                  style={{ color: 'var(--ink-error)' }}
+                >
+                  {fieldErrors.subject}
+                </p>
+              )}
             </div>
 
             <div>
@@ -323,9 +462,21 @@ export default function ContactSection() {
                 required
                 value={formData.message}
                 onChange={handleChange}
+                onBlur={handleBlur}
+                aria-invalid={fieldErrors.message ? 'true' : 'false'}
+                aria-describedby={fieldErrors.message ? 'contact-message-error' : undefined}
                 placeholder="How can we work together?"
-                className="metro-line-input w-full text-sm resize-none"
+                className="metro-line-input metro-textarea text-sm"
               />
+              {fieldErrors.message && (
+                <p
+                  id="contact-message-error"
+                  className="font-mono-tech text-[11px] mt-1.5 m-0"
+                  style={{ color: 'var(--ink-error)' }}
+                >
+                  {fieldErrors.message}
+                </p>
+              )}
             </div>
 
             <div className="pt-2">
