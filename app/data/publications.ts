@@ -39,6 +39,7 @@ export const publications: Publication[] = [
       "PRK Turnbull"
     ],
     "year": 2026,
+    "url": "https://odob.health.nz/document/8618/WorkforceReport2026.pdf",
     "summary": "The fifth annual ODOB workforce report analyses 2025–2026 survey data covering 1,155 registered optometrists and 241 registered dispensing opticians in Aotearoa New Zealand. It tracks workforce growth, practitioner demographics, geographic distribution, workplace pressures, and retention trends to inform health policy and planning.",
     "type": "report",
     "themes": [

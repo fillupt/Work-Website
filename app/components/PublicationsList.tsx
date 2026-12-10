@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useId } from 'react';
 import { publications, Publication, RESEARCH_THEMES, ResearchTheme } from '../data/publications';
 import {
   generateAPACitation,
@@ -15,6 +15,23 @@ import { useTheme } from '@/app/providers/ThemeProvider';
 const ITEMS_PER_PAGE = 10;
 
 type CitationFormat = 'apa' | 'bibtex' | 'ris';
+type TypeFilter = 'all' | Publication['type'];
+
+const TYPE_FILTERS: Array<{ value: TypeFilter; label: string }> = [
+  { value: 'all', label: 'all' },
+  { value: 'journal', label: 'journal' },
+  { value: 'report', label: 'report' },
+  { value: 'guideline', label: 'guideline' },
+  { value: 'media', label: 'media' },
+];
+
+const TYPE_PLURALS: Record<TypeFilter, string> = {
+  all: 'outputs',
+  journal: 'journal articles',
+  report: 'reports',
+  guideline: 'guidelines',
+  media: 'media items',
+};
 
 interface PublicationsListProps {
   showTitle?: boolean;
@@ -27,11 +44,13 @@ export default function PublicationsList({
 }: PublicationsListProps) {
   const { layoutMode } = useTheme();
   const isTiles = layoutMode === 'tiles';
+  const chartGradientId = useId();
 
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedType, setSelectedType] = useState<TypeFilter>('all');
   const [selectedTopics, setSelectedTopics] = useState<Set<string>>(new Set());
-  const [selectedYears, setSelectedYears] = useState<Set<number>>(new Set());
+  const [hoveredYear, setHoveredYear] = useState<number | null>(null);
   const [themePickerOpen, setThemePickerOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [expandedCitations, setExpandedCitations] = useState<Set<string>>(new Set());
@@ -44,7 +63,7 @@ export default function PublicationsList({
       const topics = customEvent.detail;
       if (Array.isArray(topics) && topics.length > 0) {
         setSelectedTopics(new Set(topics));
-        setSelectedYears(new Set());
+        setSelectedType('all');
         setSearchQuery('');
         setCurrentPage(1);
       }
@@ -62,29 +81,28 @@ export default function PublicationsList({
     return RESEARCH_THEMES.filter((theme) => usedThemes.has(theme));
   }, []);
 
-  const yearStats = useMemo(() => {
-    const counts = new Map<number, number>();
+  const typeCounts = useMemo<Record<TypeFilter, number>>(() => {
+    const counts: Record<TypeFilter, number> = {
+      all: publications.length,
+      journal: 0,
+      report: 0,
+      guideline: 0,
+      media: 0,
+    };
     publications.forEach((pub) => {
-      counts.set(pub.year, (counts.get(pub.year) ?? 0) + 1);
+      counts[pub.type] += 1;
     });
-    return Array.from(counts.entries())
-      .sort((a, b) => a[0] - b[0])
-      .map(([year, count]) => ({ year, count }));
+    return counts;
   }, []);
-
-  const maxYearCount = useMemo(
-    () => Math.max(1, ...yearStats.map((item) => item.count)),
-    [yearStats]
-  );
 
   const filteredPublications = useMemo(() => {
     const normalizedQuery = searchQuery.toLowerCase().trim();
 
     return publications.filter((pub) => {
+      const typeMatch = selectedType === 'all' || pub.type === selectedType;
       const topicMatch =
         selectedTopics.size === 0 ||
         pub.themes.some((theme) => selectedTopics.has(theme));
-      const yearMatch = selectedYears.size === 0 || selectedYears.has(pub.year);
       const searchMatch =
         !normalizedQuery ||
         pub.title.toLowerCase().includes(normalizedQuery) ||
@@ -96,9 +114,78 @@ export default function PublicationsList({
         pub.keywords?.some((keyword) => keyword.toLowerCase().includes(normalizedQuery)) ||
         (pub.summary && pub.summary.toLowerCase().includes(normalizedQuery));
 
-      return topicMatch && yearMatch && searchMatch;
+      return typeMatch && topicMatch && searchMatch;
     });
-  }, [selectedTopics, selectedYears, searchQuery]);
+  }, [selectedType, selectedTopics, searchQuery]);
+
+  const cumulativeChart = useMemo(() => {
+    const allYears = publications.map((pub) => pub.year);
+    const firstYear = allYears.length > 0 ? Math.min(...allYears) : 2007;
+    const lastYear = allYears.length > 0 ? Math.max(...allYears) : 2026;
+    const span = Math.max(1, lastYear - firstYear);
+
+    const countsByYear = new Map<number, number>();
+    filteredPublications.forEach((pub) => {
+      countsByYear.set(pub.year, (countsByYear.get(pub.year) ?? 0) + 1);
+    });
+
+    const points: Array<{
+      year: number;
+      added: number;
+      cumulative: number;
+      x: number;
+      y: number;
+      xPct: number;
+      yPct: number;
+    }> = [];
+
+    let running = 0;
+    const raw: Array<{ year: number; added: number; cumulative: number }> = [];
+    for (let y = firstYear; y <= lastYear; y += 1) {
+      const added = countsByYear.get(y) ?? 0;
+      running += added;
+      raw.push({ year: y, added, cumulative: running });
+    }
+
+    const maxCumulative = Math.max(1, running);
+    const topPad = 10;
+    const bottomY = 94;
+    const plotHeight = bottomY - topPad;
+
+    raw.forEach((entry) => {
+      const ratio = (entry.year - firstYear) / span;
+      const x = ratio * 1000;
+      const y =
+        running === 0
+          ? bottomY
+          : bottomY - (entry.cumulative / maxCumulative) * plotHeight;
+      points.push({
+        ...entry,
+        x,
+        y,
+        xPct: ratio * 100,
+        yPct: y,
+      });
+    });
+
+    const linePath = points
+      .map((pt, index) => `${index === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
+      .join(' ');
+    const areaPath =
+      points.length > 0
+        ? `${linePath} L ${points[points.length - 1].x.toFixed(1)},${bottomY} L ${points[0].x.toFixed(1)},${bottomY} Z`
+        : '';
+
+    return {
+      firstYear,
+      midYear: Math.round((firstYear + lastYear) / 2),
+      lastYear,
+      total: running,
+      points,
+      linePath,
+      areaPath,
+    };
+  }, [filteredPublications]);
 
   // Notify panorama container whenever visible list height changes
   useEffect(() => {
@@ -108,6 +195,7 @@ export default function PublicationsList({
   }, [
     onContentChange,
     filteredPublications.length,
+    selectedType,
     currentPage,
     themePickerOpen,
     expandedCitations.size,
@@ -119,7 +207,7 @@ export default function PublicationsList({
   const currentPublications = filteredPublications.slice(0, visibleCount);
   const remaining = Math.max(0, filteredPublications.length - currentPublications.length);
   const hasActiveFilters = Boolean(
-    searchQuery.trim() || selectedTopics.size > 0 || selectedYears.size > 0
+    searchQuery.trim() || selectedTopics.size > 0 || selectedType !== 'all'
   );
 
   const handleTopicToggle = (topic: string) => {
@@ -130,18 +218,19 @@ export default function PublicationsList({
     setCurrentPage(1);
   };
 
-  const handleYearToggle = (year: number) => {
-    const next = new Set(selectedYears);
-    if (next.has(year)) next.delete(year);
-    else next.add(year);
-    setSelectedYears(next);
+  const handleTypeSelect = (
+    type: TypeFilter,
+    buttonEl?: HTMLButtonElement | null
+  ) => {
+    setSelectedType(type);
     setCurrentPage(1);
+    buttonEl?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
   const handleClearFilters = () => {
     setSearchQuery('');
     setSelectedTopics(new Set());
-    setSelectedYears(new Set());
+    setSelectedType('all');
     setCurrentPage(1);
   };
 
@@ -190,11 +279,24 @@ export default function PublicationsList({
     downloadCitationFile(content, getExportFilename(pub, format), format);
   };
 
-  const firstYear = yearStats[0]?.year ?? 2007;
-  const lastYear = yearStats[yearStats.length - 1]?.year ?? 2026;
+  const { firstYear, midYear, lastYear, points, linePath, areaPath, total } = cumulativeChart;
+  const inspectedPoint =
+    hoveredYear !== null
+      ? points.find((pt) => pt.year === hoveredYear) ?? null
+      : null;
+  const activeDotPoint = inspectedPoint ?? (points.length > 0 ? points[points.length - 1] : null);
+
+  const handleChartPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (points.length === 0) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const idx = Math.round(ratio * (points.length - 1));
+    setHoveredYear(points[idx]?.year ?? null);
+  };
 
   return (
-    <div className="w-full space-y-7">
+    <div className="w-full space-y-6">
       {showTitle && (
         <div className="space-y-1.5">
           <div
@@ -210,79 +312,161 @@ export default function PublicationsList({
             outputs
           </h1>
           <p className="text-sm m-0" style={{ color: 'var(--ink-secondary)' }}>
-            Journal articles, clinical guidelines, and policy briefings across optometry, vision science, and digital health.
+            Journal articles, clinical guidelines, workforce reports, and media across optometry, vision science, and digital health.
           </p>
         </div>
       )}
 
-      {/* 1. Sharp 0px Interactive Year Timeline Chart */}
+      {/* 1. Type Filter Strip + Auto-Scaling Cumulative Outputs Line Plot */}
       <div className="metro-stagger space-y-3" style={{ '--stagger': 0 } as React.CSSProperties}>
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2.5">
           <div
             className="text-xs font-bold uppercase tracking-[0.18em]"
             style={{ color: 'var(--pounamu)' }}
           >
-            03 · OUTPUTS BY YEAR ({firstYear}–{lastYear})
+            03 · OUTPUTS ({firstYear}–{lastYear})
           </div>
-          <div className="font-mono-tech text-xs" style={{ color: 'var(--ink-muted)' }}>
-            Click any bar to filter · {filteredPublications.length} of {publications.length} shown
+
+          <div
+            className="no-scrollbar flex items-baseline gap-4 sm:gap-5 overflow-x-auto max-w-full"
+            style={{ scrollSnapType: 'x proximity' }}
+            role="group"
+            aria-label="Filter outputs by type"
+          >
+            {TYPE_FILTERS.map(({ value, label }) => {
+              const isSelected = selectedType === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={(e) => handleTypeSelect(value, e.currentTarget)}
+                  className="metro-type-filter"
+                >
+                  <span>{label}</span>
+                  <span className="font-mono-tech text-[11px] opacity-65 ml-1">
+                    {typeCounts[value]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
+        {/* Compact Responsive Cumulative Line Plot */}
         <div
-          className="no-scrollbar flex items-end gap-1.5 sm:gap-2.5 h-28 pt-5 pb-2 overflow-x-auto"
+          className="space-y-1.5"
           style={
             isTiles
-              ? { background: 'var(--bg-surface)', padding: '16px 14px 10px' }
-              : { borderBottom: '1px solid var(--border-subtle)' }
+              ? { background: 'var(--bg-surface)', padding: '12px 14px 10px' }
+              : { borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }
           }
-          role="group"
-          aria-label="Filter outputs by publication year"
         >
-          {yearStats.map(({ year, count }) => {
-            const pct = Math.max(12, Math.round((count / maxYearCount) * 100));
-            const isSelected = selectedYears.has(year);
-            const hasAnyYear = selectedYears.size > 0;
+          <div className="flex items-baseline justify-between gap-2 font-mono-tech text-[11px]">
+            <span style={{ color: 'var(--ink-muted)' }}>
+              {inspectedPoint ? (
+                <>
+                  <strong style={{ color: 'var(--pounamu)' }}>{inspectedPoint.year}</strong>
+                  {' · '}
+                  {inspectedPoint.cumulative} cumulative
+                  {inspectedPoint.added > 0 ? ` (+${inspectedPoint.added})` : ''}
+                </>
+              ) : (
+                <>
+                  cumulative {TYPE_PLURALS[selectedType]} over time
+                </>
+              )}
+            </span>
+            <span style={{ color: 'var(--ink-muted)' }}>
+              {hasActiveFilters
+                ? `${filteredPublications.length} of ${publications.length} shown`
+                : `${publications.length} total`}
+            </span>
+          </div>
 
-            return (
-              <button
-                key={year}
-                type="button"
-                onClick={() => handleYearToggle(year)}
-                className="flex-1 min-w-[26px] h-full flex flex-col items-center justify-end gap-1 bg-transparent border-0 p-0 group"
-                title={`${year}: ${count} output${count === 1 ? '' : 's'}`}
-                aria-pressed={isSelected}
-              >
-                <span
-                  className="font-mono-tech text-[11px] transition-opacity"
-                  style={{
-                    color: isSelected ? 'var(--pounamu)' : 'var(--ink-muted)',
-                    opacity: isSelected ? 1 : hasAnyYear ? 0.35 : 0.72,
-                    fontWeight: isSelected ? 700 : 400,
-                  }}
-                >
-                  {count}
-                </span>
-                <span
-                  className="w-full block transition-all duration-300 group-hover:opacity-100"
-                  style={{
-                    height: `${pct}%`,
-                    background: isSelected ? 'var(--pounamu)' : 'var(--pounamu-bar)',
-                    opacity: hasAnyYear && !isSelected ? 0.32 : 1,
-                  }}
+          <div
+            className="relative h-14 sm:h-16 w-full select-none touch-pan-y cursor-crosshair"
+            onMouseDown={(e) => e.stopPropagation()}
+            onPointerMove={handleChartPointer}
+            onPointerDown={handleChartPointer}
+            onPointerLeave={() => setHoveredYear(null)}
+          >
+            <svg
+              viewBox="0 0 1000 100"
+              preserveAspectRatio="none"
+              className="w-full h-full block overflow-visible"
+              role="img"
+              aria-label={`Cumulative ${TYPE_PLURALS[selectedType]} from ${firstYear} to ${lastYear}, reaching ${total} total`}
+            >
+              <defs>
+                <linearGradient id={chartGradientId} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="var(--pounamu)" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="var(--pounamu)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <line
+                x1="0"
+                y1="94"
+                x2="1000"
+                y2="94"
+                stroke="var(--border-subtle)"
+                strokeWidth="1"
+                vectorEffect="non-scaling-stroke"
+                aria-hidden="true"
+              />
+              {areaPath && (
+                <path d={areaPath} fill={`url(#${chartGradientId})`} aria-hidden="true" />
+              )}
+              {linePath && (
+                <path
+                  d={linePath}
+                  fill="none"
+                  stroke="var(--pounamu)"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  aria-hidden="true"
                 />
-                <span
-                  className="font-mono-tech text-[11px]"
-                  style={{
-                    color: isSelected ? 'var(--pounamu)' : 'var(--ink-muted)',
-                    fontWeight: isSelected ? 700 : 400,
-                  }}
-                >
-                  {String(year).slice(2)}
-                </span>
-              </button>
-            );
-          })}
+              )}
+            </svg>
+
+            {inspectedPoint && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 bottom-0"
+                style={{
+                  left: `${inspectedPoint.xPct}%`,
+                  width: '1px',
+                  background: 'var(--border-strong)',
+                }}
+              />
+            )}
+
+            {activeDotPoint && total > 0 && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute"
+                style={{
+                  left: `${activeDotPoint.xPct}%`,
+                  top: `${activeDotPoint.yPct}%`,
+                  width: inspectedPoint ? '7px' : '5px',
+                  height: inspectedPoint ? '7px' : '5px',
+                  background: 'var(--pounamu)',
+                  transform: 'translate(-50%, -50%)',
+                }}
+              />
+            )}
+          </div>
+
+          <div
+            className="flex items-center justify-between font-mono-tech text-[10px]"
+            style={{ color: 'var(--ink-muted)' }}
+          >
+            <span>{firstYear}</span>
+            <span className="hidden sm:inline opacity-65">{midYear}</span>
+            <span>{lastYear}</span>
+          </div>
         </div>
       </div>
 
@@ -375,25 +559,22 @@ export default function PublicationsList({
         )}
 
         {/* Active Filter Readout (Plain inline text tokens) */}
-        {(selectedTopics.size > 0 || selectedYears.size > 0) && (
+        {(selectedTopics.size > 0 || selectedType !== 'all') && (
           <div
             className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs"
             style={{ color: 'var(--ink-muted)' }}
           >
             <span className="font-mono-tech uppercase tracking-wider">Active:</span>
-            {Array.from(selectedYears)
-              .sort((a, b) => a - b)
-              .map((year) => (
-                <button
-                  key={year}
-                  type="button"
-                  onClick={() => handleYearToggle(year)}
-                  className="metro-action-link font-semibold"
-                  style={{ color: 'var(--pounamu)' }}
-                >
-                  {year} ×
-                </button>
-              ))}
+            {selectedType !== 'all' && (
+              <button
+                type="button"
+                onClick={() => handleTypeSelect('all')}
+                className="metro-action-link font-semibold uppercase tracking-wider font-mono-tech"
+                style={{ color: 'var(--pounamu)' }}
+              >
+                {selectedType} ×
+              </button>
+            )}
             {Array.from(selectedTopics).map((topic) => (
               <button
                 key={topic}

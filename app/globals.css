@@ -351,6 +351,39 @@ html[data-layout="tiles"] .editorial-watermark {
   color: var(--pounamu);
 }
 
+.metro-type-filter {
+  position: relative;
+  flex: none;
+  background: transparent;
+  border: 0;
+  padding: 2px 0 5px;
+  cursor: pointer;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--ink-primary);
+  opacity: 0.42;
+  font-weight: 500;
+  transition: opacity 0.22s ease, color 0.22s ease;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+
+.metro-type-filter:hover {
+  opacity: 0.82;
+}
+
+.metro-type-filter[aria-pressed="true"] {
+  opacity: 1;
+  color: var(--pounamu);
+}
+
+.metro-type-filter[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-block-end: 2px solid currentColor;
+}
+
 .metro-action-link {
   background: transparent;
   border: 0;
