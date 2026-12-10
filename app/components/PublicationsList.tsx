@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect, useId, useRef } from 'react';
+import { useState, useMemo, useEffect, useId } from 'react';
 import { publications, Publication, RESEARCH_THEMES, ResearchTheme } from '../data/publications';
 import {
   generateAPACitation,
@@ -25,14 +25,6 @@ const TYPE_FILTERS: Array<{ value: TypeFilter; label: string }> = [
   { value: 'media', label: 'media' },
 ];
 
-const TYPE_PLURALS: Record<TypeFilter, string> = {
-  all: 'outputs',
-  journal: 'journal articles',
-  report: 'reports',
-  guideline: 'guidelines',
-  media: 'media items',
-};
-
 interface PublicationsListProps {
   showTitle?: boolean;
   onContentChange?: () => void;
@@ -45,7 +37,6 @@ export default function PublicationsList({
   const { layoutMode } = useTheme();
   const isTiles = layoutMode === 'tiles';
   const chartGradientId = useId();
-  const typeStripRef = useRef<HTMLDivElement | null>(null);
 
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
@@ -126,7 +117,7 @@ export default function PublicationsList({
     const span = Math.max(1, lastYear - firstYear);
 
     const countsByYear = new Map<number, number>();
-    filteredPublications.forEach((pub) => {
+    publications.forEach((pub) => {
       countsByYear.set(pub.year, (countsByYear.get(pub.year) ?? 0) + 1);
     });
 
@@ -186,7 +177,7 @@ export default function PublicationsList({
       linePath,
       areaPath,
     };
-  }, [filteredPublications]);
+  }, []);
 
   // Notify panorama container whenever visible list height changes
   useEffect(() => {
@@ -202,31 +193,6 @@ export default function PublicationsList({
     expandedCitations.size,
     layoutMode,
   ]);
-
-  // IntersectionObserver fallback for horizontal edge fades on the type filter strip
-  useEffect(() => {
-    const strip = typeStripRef.current;
-    if (!strip || typeof CSS === 'undefined' || CSS.supports('animation-timeline', 'scroll()')) {
-      return;
-    }
-    const first = strip.firstElementChild;
-    const last = strip.lastElementChild;
-    if (!first || !last || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const overflowed = entry.intersectionRatio < 1;
-          strip.classList.toggle(entry.target === first ? 'more-start' : 'more-end', overflowed);
-        }
-      },
-      { root: strip, threshold: 1, rootMargin: '1px' }
-    );
-
-    observer.observe(first);
-    observer.observe(last);
-    return () => observer.disconnect();
-  }, []);
 
   const totalPages = Math.ceil(filteredPublications.length / ITEMS_PER_PAGE);
   const visibleCount = currentPage * ITEMS_PER_PAGE;
@@ -343,40 +309,26 @@ export default function PublicationsList({
         </div>
       )}
 
-      {/* 1. Type Filter Strip + Auto-Scaling Cumulative Outputs Line Plot */}
-      <div className="metro-stagger space-y-3" style={{ '--stagger': 0 } as React.CSSProperties}>
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2.5">
+      {/* 1. Auto-Scaling Cumulative Outputs Line Plot (Overall Total) */}
+      <div className="metro-stagger space-y-2.5" style={{ '--stagger': 0 } as React.CSSProperties}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div
             className="text-xs font-bold uppercase tracking-[0.18em]"
             style={{ color: 'var(--pounamu)' }}
           >
             03 · OUTPUTS ({firstYear}–{lastYear})
           </div>
-
-          <div
-            ref={typeStripRef}
-            className="no-scrollbar metro-scroll-fade flex items-baseline gap-4 sm:gap-5 overflow-x-auto max-w-full"
-            style={{ scrollSnapType: 'x proximity' }}
-            role="group"
-            aria-label="Filter outputs by type"
-          >
-            {TYPE_FILTERS.map(({ value, label }) => {
-              const isSelected = selectedType === value;
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={isSelected}
-                  onClick={(e) => handleTypeSelect(value, e.currentTarget)}
-                  className="metro-type-filter"
-                >
-                  <span>{label}</span>
-                  <span className="font-mono-tech text-[11px] opacity-65 ml-1">
-                    {typeCounts[value]}
-                  </span>
-                </button>
-              );
-            })}
+          <div className="font-mono-tech text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+            {inspectedPoint ? (
+              <>
+                <strong style={{ color: 'var(--pounamu)' }}>{inspectedPoint.year}</strong>
+                {' · '}
+                {inspectedPoint.cumulative} cumulative
+                {inspectedPoint.added > 0 ? ` (+${inspectedPoint.added})` : ''}
+              </>
+            ) : (
+              `${total} cumulative outputs`
+            )}
           </div>
         </div>
 
@@ -389,28 +341,6 @@ export default function PublicationsList({
               : { borderBottom: '1px solid var(--border-subtle)', paddingBottom: '10px' }
           }
         >
-          <div className="flex items-baseline justify-between gap-2 font-mono-tech text-[11px]">
-            <span style={{ color: 'var(--ink-muted)' }}>
-              {inspectedPoint ? (
-                <>
-                  <strong style={{ color: 'var(--pounamu)' }}>{inspectedPoint.year}</strong>
-                  {' · '}
-                  {inspectedPoint.cumulative} cumulative
-                  {inspectedPoint.added > 0 ? ` (+${inspectedPoint.added})` : ''}
-                </>
-              ) : (
-                <>
-                  cumulative {TYPE_PLURALS[selectedType]} over time
-                </>
-              )}
-            </span>
-            <span style={{ color: 'var(--ink-muted)' }}>
-              {hasActiveFilters
-                ? `${filteredPublications.length} of ${publications.length} shown`
-                : `${publications.length} total`}
-            </span>
-          </div>
-
           <div
             className="relative h-14 sm:h-16 w-full select-none touch-pan-y cursor-crosshair"
             onMouseDown={(e) => e.stopPropagation()}
@@ -423,7 +353,7 @@ export default function PublicationsList({
               preserveAspectRatio="none"
               className="w-full h-full block overflow-visible"
               role="img"
-              aria-label={`Cumulative ${TYPE_PLURALS[selectedType]} from ${firstYear} to ${lastYear}, reaching ${total} total`}
+              aria-label={`Cumulative research outputs from ${firstYear} to ${lastYear}, reaching ${total} total`}
             >
               <defs>
                 <linearGradient id={chartGradientId} x1="0" y1="0" x2="0" y2="1">
@@ -497,8 +427,40 @@ export default function PublicationsList({
         </div>
       </div>
 
-      {/* 2. Pure Text-Only Search & Theme Picker Row */}
+      {/* 2. Output Type Filter + Search & Theme Picker (Grouped directly above results) */}
       <div className="metro-stagger space-y-3" style={{ '--stagger': 1 } as React.CSSProperties}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <div
+            className="no-scrollbar flex items-baseline gap-4 sm:gap-5 overflow-x-auto max-w-full"
+            style={{ scrollSnapType: 'x proximity' }}
+            role="group"
+            aria-label="Filter outputs by type"
+          >
+            {TYPE_FILTERS.map(({ value, label }) => {
+              const isSelected = selectedType === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={(e) => handleTypeSelect(value, e.currentTarget)}
+                  className="metro-type-filter"
+                >
+                  <span>{label}</span>
+                  <span className="font-mono-tech text-[11px] opacity-65 ml-1">
+                    {typeCounts[value]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {hasActiveFilters && (
+            <span className="font-mono-tech text-[11px]" style={{ color: 'var(--ink-muted)' }}>
+              {filteredPublications.length} of {publications.length} shown
+            </span>
+          )}
+        </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5">
           <div className="flex-1 min-w-[200px] max-w-md">
             <input

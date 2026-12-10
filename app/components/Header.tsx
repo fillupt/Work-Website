@@ -34,41 +34,17 @@ export default function Header() {
     return () => window.removeEventListener(PANORAMA_ACTIVE_EVENT, handleActiveChanged);
   }, [isHome]);
 
-  // Keep active pivot gently scrolled into view on narrow phone viewports
+  // Keep active pivot cleanly scrolled into view on narrow phone viewports
   useEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
     const targetId = !isHome && pathname.startsWith('/publications') ? 'outputs' : activePanel;
     const activeBtn = nav.querySelector(`[data-pivot="${targetId}"]`) as HTMLElement | null;
     if (activeBtn && nav.scrollWidth > nav.clientWidth) {
-      activeBtn.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+      const targetLeft = Math.max(0, activeBtn.offsetLeft - 16);
+      nav.scrollTo({ left: targetLeft, behavior: 'smooth' });
     }
   }, [activePanel, isHome, pathname]);
-
-  // IntersectionObserver fallback for horizontal edge fades when scroll-driven animations are unsupported
-  useEffect(() => {
-    const nav = navRef.current;
-    if (!nav || typeof CSS === 'undefined' || CSS.supports('animation-timeline', 'scroll()')) {
-      return;
-    }
-    const first = nav.firstElementChild;
-    const last = nav.lastElementChild;
-    if (!first || !last || typeof IntersectionObserver === 'undefined') return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const overflowed = entry.intersectionRatio < 1;
-          nav.classList.toggle(entry.target === first ? 'more-start' : 'more-end', overflowed);
-        }
-      },
-      { root: nav, threshold: 1, rootMargin: '1px' }
-    );
-
-    observer.observe(first);
-    observer.observe(last);
-    return () => observer.disconnect();
-  }, [isHome]);
 
   const isPivotActive = (panel: PanoramaPanelId): boolean => {
     if (isHome) return activePanel === panel;
@@ -206,10 +182,10 @@ export default function Header() {
           )}
         </div>
 
-        {/* Metro Horizontal Pivot Strip (scroll-driven edge fade, 2px Pounamu active hairline) */}
+        {/* Metro Horizontal Pivot Strip (crisp peeking text + 2px Pounamu active hairline) */}
         <nav
           ref={navRef}
-          className="no-scrollbar metro-scroll-fade mt-3 flex items-baseline gap-6 sm:gap-9 overflow-x-auto"
+          className="no-scrollbar mt-3 flex items-baseline gap-6 sm:gap-9 overflow-x-auto"
           style={{ scrollSnapType: 'x proximity' }}
           aria-label="Primary sections"
         >
