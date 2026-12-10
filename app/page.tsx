@@ -31,7 +31,7 @@ interface ResearchArea {
 }
 
 const TAGLINE =
-  'Optometrist, researcher, and educator advancing eye care and clinical training through emerging technology.';
+  'Studying how vision works—and building the tech, training, and policy to care for it.';
 
 const BIO_PARAGRAPH_1 =
   'At the University of Auckland, I teach and examine undergraduate and postgraduate optometry students and build clinical simulation tools such as Virtual Patient and Focal Practice. My research in the Virtual Eyes Lab spans virtual reality, eye tracking, and AI in healthcare alongside refractive development, mental wellbeing, evidence-based practice, and equitable access to eye care.';
@@ -1317,7 +1317,7 @@ export default function Home() {
           </section>
 
           {/* ---------------------------------------------------------------
-              PANEL 3 · OUTPUTS (ALL 61 WORKS)
+              PANEL 3 · OUTPUTS (ALL 65 WORKS)
              --------------------------------------------------------------- */}
           <section
             ref={(el) => {

@@ -26,12 +26,34 @@ export interface Publication {
   url?: string;
   abstract?: string;
   summary?: string;
-  type: 'journal' | 'report' | 'media';
+  type: 'journal' | 'report' | 'guideline' | 'media';
   themes: ResearchTheme[];
   keywords?: string[];
 }
 
 export const publications: Publication[] = [
+  {
+    "id": "78",
+    "title": "The Optometrist and Dispensing Optician Workforce in Aotearoa New Zealand 2026",
+    "authors": [
+      "PRK Turnbull"
+    ],
+    "year": 2026,
+    "summary": "The fifth annual ODOB workforce report analyses 2025–2026 survey data covering 1,155 registered optometrists and 241 registered dispensing opticians in Aotearoa New Zealand. It tracks workforce growth, practitioner demographics, geographic distribution, workplace pressures, and retention trends to inform health policy and planning.",
+    "type": "report",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
+    "keywords": [
+      "optometry",
+      "dispensing optician",
+      "workforce",
+      "Aotearoa New Zealand",
+      "eye care",
+      "health policy"
+    ]
+  },
   {
     "id": "75",
     "title": "Including eye health in Aotearoa New Zealand’s health budget: in sight at last?",
@@ -128,10 +150,10 @@ export const publications: Publication[] = [
   },
   {
     "id": "72",
-    "title": "A clear view at altitude: layer-specific control of the choroidal circulation.",
+    "title": "A clear view at altitude: layer-specific control of the choroidal circulation",
     "authors": [
-      "Fan JL",
-      "Turnbull PRK"
+      "Jui-Lin Fan",
+      "Philip RK Turnbull"
     ],
     "year": 2026,
     "journal": "Function (Oxford, England)",
@@ -445,7 +467,7 @@ export const publications: Publication[] = [
     "year": 2025,
     "url": "https://odob.in1touch.org/document/8314/Guidelines%20for%20use%20of%20AI%202025.pdf",
     "summary": "This ODOB guidance report outlines ethical, clinical, and professional standards for integrating artificial intelligence into optometry and optical dispensing in Aotearoa New Zealand. It emphasises Māori data sovereignty (tino rangatiratanga), cultural safety, auditing for demographic bias and equity, patient privacy, and retaining practitioner clinical responsibility.",
-    "type": "report",
+    "type": "guideline",
     "themes": [
       "Optometry Practice & Workforce",
       "Public Health & Equity",
@@ -615,7 +637,16 @@ export const publications: Publication[] = [
       "Mengtian Kang",
       "Sare Safi",
       "Hiromi Yee",
-      "Gatera Fiston Kitema"
+      "Gatera Fiston Kitema",
+      "Anakin Chu Kwan Lai",
+      "Ian McCormick",
+      "João M Furtado",
+      "Mostafa Bondok",
+      "Eric Lai",
+      "Sophie Woodburn",
+      "Matthew J Burton",
+      "Jennifer R Evans",
+      "Jacqueline Ramke"
     ],
     "year": 2024,
     "journal": "Journal of Clinical Epidemiology",
@@ -706,7 +737,7 @@ export const publications: Publication[] = [
     "year": 2024,
     "url": "https://odob.health.nz/site/standards-guidelines",
     "summary": "This ODOB clinical guideline provides standardised protocols for the safe removal of conjunctival concretions in primary optometric practice, covering clinical assessment, local anaesthesia, needle or forceps removal techniques, and post-removal management.",
-    "type": "report",
+    "type": "guideline",
     "themes": [
       "Ocular Surface & Dry Eye",
       "Optometry Practice & Workforce"
@@ -870,7 +901,8 @@ export const publications: Publication[] = [
       "Karyn Zhao",
       "Simo Zhang",
       "Alec Kingsnorth",
-      "James S Wolffsohn"
+      "James S Wolffsohn",
+      "Jennifer P Craig"
     ],
     "year": 2022,
     "journal": "Contact Lens and Anterior Eye",
@@ -952,6 +984,31 @@ export const publications: Publication[] = [
       "diagnosis",
       "color blindness",
       "eye movements"
+    ]
+  },
+  {
+    "id": "79",
+    "title": "Oral Medication Guidelines: Episcleritis",
+    "authors": [
+      "Hannah Kersten",
+      "Philip Turnbull"
+    ],
+    "year": 2022,
+    "url": "https://odob.health.nz/site/standards-guidelines",
+    "summary": "This ODOB therapeutic standard provides evidence-based clinical guidance for optometrists managing acute and recurrent episcleritis in Aotearoa New Zealand, covering differential diagnosis, systemic disease associations, topical and oral therapeutic options, and referral criteria.",
+    "type": "guideline",
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Optometry Practice & Workforce"
+    ],
+    "keywords": [
+      "episcleritis",
+      "oral medications",
+      "therapeutic standards",
+      "clinical guidelines",
+      "policy",
+      "optometry",
+      "Aotearoa New Zealand"
     ]
   },
   {
@@ -1059,6 +1116,28 @@ export const publications: Publication[] = [
       "oral medications",
       "healthcare policy",
       "optometrists"
+    ]
+  },
+  {
+    "id": "80",
+    "title": "Therapeutic prescriptions and optometrists in New Zealand",
+    "authors": [
+      "Philip Turnbull"
+    ],
+    "year": 2021,
+    "journal": "Optometry Connection",
+    "summary": "Published in Optometry Connection (November 2021), this clinical feature reviews the evolution of optometric prescribing rights in Aotearoa New Zealand from designated prescriber status in 2005 to authorised prescriber status in 2014, highlighting safe clinical uptake and prescribing trends.",
+    "type": "media",
+    "themes": [
+      "Optometry Practice & Workforce",
+      "Public Health & Equity"
+    ],
+    "keywords": [
+      "optometry",
+      "therapeutic prescribing",
+      "scope of practice",
+      "Aotearoa New Zealand",
+      "Medicines Act"
     ]
   },
   {
@@ -1398,7 +1477,7 @@ export const publications: Publication[] = [
     ],
     "year": 2017,
     "summary": "This work considers short-sightedness within the broader study of vision and eye development.",
-    "type": "journal",
+    "type": "media",
     "themes": [
       "Myopia & Refractive Error",
       "Retina, Choroid & Electrophysiology"
@@ -1583,7 +1662,7 @@ export const publications: Publication[] = [
     "title": "Similar estimates of contrast sensitivity and acuity from psychophysics and automated analysis of optokinetic nystagmus",
     "authors": [
       "Steven Dakin",
-      "Phillip Turnbull"
+      "Philip Turnbull"
     ],
     "year": 2016,
     "journal": "Journal of Vision",
@@ -1761,6 +1840,30 @@ export const publications: Publication[] = [
       "Camera-type Eye",
       "Refractive Error",
       "Cephalopod Vision"
+    ]
+  },
+  {
+    "id": "81",
+    "title": "Curious Caruncle Cyst",
+    "authors": [
+      "Philip Turnbull",
+      "Penny McAllum"
+    ],
+    "year": 2011,
+    "journal": "New Zealand Optics",
+    "summary": "A joint optometry and ophthalmology case report published in New Zealand Optics (May 2011) describing a benign caruncular lesion containing crystalline deposits, discussing clinical differentiation of anterior ocular surface lesions and management considerations.",
+    "type": "media",
+    "themes": [
+      "Ocular Surface & Dry Eye",
+      "Optometry Practice & Workforce"
+    ],
+    "keywords": [
+      "caruncle",
+      "cyst",
+      "ocular surface",
+      "case report",
+      "optometry",
+      "New Zealand Optics"
     ]
   },
   {

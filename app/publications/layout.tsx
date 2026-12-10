@@ -68,7 +68,7 @@ export default function PublicationsLayout({
         const schemaType =
           pub.type === 'journal'
             ? 'ScholarlyArticle'
-            : pub.type === 'report'
+            : pub.type === 'report' || pub.type === 'guideline'
             ? 'Report'
             : 'NewsArticle';
 

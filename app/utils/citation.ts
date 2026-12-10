@@ -90,6 +90,8 @@ export function generateAPACitation(pub: Publication): string {
     else apa += `.`;
   } else if (pub.type === 'report') {
     apa += ` [Report].`;
+  } else if (pub.type === 'guideline') {
+    apa += ` [Clinical guideline].`;
   } else if (pub.type === 'media') {
     apa += ` [Media].`;
   }
@@ -254,7 +256,7 @@ export function generateBibTeX(pub: Publication, customKey?: string): string {
   const entryType =
     pub.type === 'journal'
       ? 'article'
-      : pub.type === 'report' && pub.journal
+      : (pub.type === 'report' || pub.type === 'guideline') && pub.journal
       ? 'techreport'
       : 'misc';
 
@@ -284,6 +286,12 @@ export function generateBibTeX(pub: Publication, customKey?: string): string {
       fields.push(['institution', escapeBibTeX(pub.journal)]);
     } else {
       fields.push(['howpublished', 'Report']);
+    }
+  } else if (pub.type === 'guideline') {
+    if (pub.journal) {
+      fields.push(['institution', escapeBibTeX(pub.journal)]);
+    } else {
+      fields.push(['howpublished', 'Clinical Guideline']);
     }
   } else if (pub.type === 'media') {
     if (pub.journal) {
@@ -336,7 +344,11 @@ export function generateBibTeXCollection(pubs: Publication[]): string {
  */
 export function generateRIS(pub: Publication): string {
   const typeCode =
-    pub.type === 'journal' ? 'JOUR' : pub.type === 'report' ? 'RPRT' : 'NEWS';
+    pub.type === 'journal'
+      ? 'JOUR'
+      : pub.type === 'report' || pub.type === 'guideline'
+      ? 'RPRT'
+      : 'NEWS';
 
   const { volume, issue } = parseVolumeIssue(pub.volume);
   const pages = parsePageRange(pub.pages);

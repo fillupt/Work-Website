@@ -15,14 +15,15 @@ interface Student {
 
 const students: Student[] = [
   { name: 'Jasmine Zoest', topic: 'Measurement of eye movements in three-dimensional space', degree: 'PhD', status: 'Current' },
-  { name: 'Balaje Vivekanandan', topic: "Oculomotor Function, Attentional Function, Trans-Saccadic Processing and Visual Perception in Mild Cognitive Impairment and Alzheimer's Disease", degree: 'PhD', status: 'Current' },
   { name: 'Tony Han', topic: 'Home-Based Monitoring of Visual Function in Age-Related Macular Degeneration', degree: 'PhD', status: 'Current' },
   { name: 'Jordan Cooper', topic: 'Exploring the influence of eyelid and blink characteristics on dry eye development', degree: 'PhD', status: 'Current' },
+  { name: 'Renata Watene', topic: 'Karu Ora - An Indigenous Approach to Eye Health to Achieve Equitable Outcomes', degree: 'PhD', status: 'Current' },
   { name: 'Dr Samuel Chiang', topic: 'The effect of optical defocus on choroidal thickness', degree: 'PhD', status: 'Alumni' },
   { name: 'Dr Soheil Doustkouhi', topic: 'Development of objective techniques of the optometric examination', degree: 'PhD', status: 'Alumni' },
   { name: 'Dr Alice Cade', topic: 'Eye movements and postural stability following traumatic brain injury', degree: 'PhD', status: 'Alumni' },
   { name: 'Dr Aryaman Taore', topic: 'Developing Eye Tracking Technology using a mobile device for the use of optokinetic assessment', degree: 'PhD', status: 'Alumni' },
   { name: 'Dr Maggie Xu', topic: 'The Effect of Blue Light on Myopia Progression in Young Smartphone Users', degree: 'PhD', status: 'Alumni' },
+  { name: 'Dr Balaje Vivekanandan', topic: "Oculomotor Function, Attentional Function, Trans-Saccadic Processing and Visual Perception in Mild Cognitive Impairment and Alzheimer's Disease", degree: 'PhD', status: 'Alumni' },
   { name: 'Bhavna Patel', topic: 'Dry eye in younger populations', degree: 'Masters', status: 'Alumni' },
   { name: 'Richard Johnson', topic: 'Maritime visual standards', degree: 'Masters', status: 'Alumni' },
   { name: 'Sabrina Ju', topic: 'Treatments for AMD', degree: 'Masters', status: 'Alumni' },
